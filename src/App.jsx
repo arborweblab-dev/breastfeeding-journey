@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff
 } from 'lucide-react';
 
 // ==========================================
@@ -23,7 +23,6 @@ const APP_CONTENT = {
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
-    // UPDATED INSURANCE LINK
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com"
   },
@@ -71,7 +70,7 @@ const APP_CONTENT = {
       title: "In-Home Prenatal Consultant",
       price: "Book Now",
       desc: "Prepare for your journey in the comfort of your home.",
-      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80", // sM7LSdKVbQs (Pregnant in grass)
+      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80", // Pregnant grass (sM7LSdKVbQs)
       link: "https://lactationlotus.com/prenatal-lactation-home-visit/"
     },
     {
@@ -79,7 +78,7 @@ const APP_CONTENT = {
       title: "Virtual Prenatal Consultation",
       price: "Book Now",
       desc: "Expert guidance to get ready for baby, online.",
-      img: "https://images.unsplash.com/photo-1544452589-9f447788fa53?auto=format&fit=crop&w=800&q=80", // 8r1hxU8OfXA (Pregnant near plants)
+      img: "https://images.unsplash.com/photo-1544452589-9f447788fa53?auto=format&fit=crop&w=800&q=80", // Pregnant plants (8r1hxU8OfXA)
       link: "https://lactationlotus.com/prenatal-lactation-virtual/"
     },
     {
@@ -87,7 +86,7 @@ const APP_CONTENT = {
       title: "In-Home Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Comprehensive support for new parents.",
-      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80", // Nrj19cFi6OE (Breastfeeding)
+      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80", // Breastfeeding (Nrj19cFi6OE)
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/"
     },
     {
@@ -95,7 +94,7 @@ const APP_CONTENT = {
       title: "In-Home Postpartum (Returning Family)",
       price: "Book Now",
       desc: "Support for your growing family.",
-      img: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", // HA4Bxh9AvDw (Holding baby)
+      img: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", // Holding baby (HA4Bxh9AvDw)
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/"
     },
     {
@@ -103,7 +102,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Expert care via secure video chat.",
-      img: "https://images.unsplash.com/photo-1590611936760-eeb9f5978ca6?auto=format&fit=crop&w=800&q=80", // -o-sq9mBtsY (Black shirt baby)
+      img: "https://images.unsplash.com/photo-1590611936760-eeb9f5978ca6?auto=format&fit=crop&w=800&q=80", // Black shirt baby (-o-sq9mBtsY)
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/"
     },
     {
@@ -111,7 +110,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (Returning)",
       price: "Book Now",
       desc: "Refresh your knowledge and troubleshoot.",
-      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80", // 82KmKGNteuo (Floral tank)
+      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80", // Floral tank (82KmKGNteuo)
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-virtual/"
     },
     {
@@ -119,7 +118,7 @@ const APP_CONTENT = {
       title: "Virtual Follow-Up Visit",
       price: "Book Now",
       desc: "Check-in on your progress.",
-      img: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80", // 9AbnIn30Iao (Person holding baby)
+      img: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80", // Person holding baby (9AbnIn30Iao)
       link: "https://lactationlotus.com/virtual-follow-up-consultation/"
     },
     {
@@ -127,7 +126,7 @@ const APP_CONTENT = {
       title: "In-Home Follow-Up Consult",
       price: "Book Now",
       desc: "Adjusting the plan in person.",
-      img: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=800&q=80", // P4_ET-WHhBY (Baby picture/hands)
+      img: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=800&q=80", // Baby picture/hands (P4_ET-WHhBY)
       link: "https://lactationlotus.com/in-home-follow-up-consultation/"
     },
     // CLASSES
@@ -136,7 +135,7 @@ const APP_CONTENT = {
       title: "Class: Birth & Breastfeeding Basics",
       price: "Register",
       desc: "Virtual Private Class. Prepare for the big day.",
-      img: "https://images.unsplash.com/photo-1604917540294-142273673c6a?auto=format&fit=crop&w=800&q=80", // xOIPx9C3hy4 (Striped dress pregnant)
+      img: "https://images.unsplash.com/photo-1604917540294-142273673c6a?auto=format&fit=crop&w=800&q=80", // Striped dress pregnant (xOIPx9C3hy4)
       link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/"
     },
     {
@@ -144,7 +143,7 @@ const APP_CONTENT = {
       title: "Class: Virtual Prenatal Breastfeeding",
       price: "Register",
       desc: "Learn the fundamentals before baby arrives.",
-      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80", // sM7LSdKVbQs (Reuse pregnant grass)
+      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80", // Pregnant grass (reuse)
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/"
     },
     {
@@ -152,7 +151,7 @@ const APP_CONTENT = {
       title: "Class: Newborn & Postpartum Care",
       price: "Register",
       desc: "What to expect in the 4th trimester.",
-      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80", // Nrj19cFi6OE (Breastfeeding)
+      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80", // Breastfeeding (reuse)
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/"
     },
     {
@@ -160,7 +159,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Register",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80", // 82KmKGNteuo (Woman carrying baby)
+      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80", // Floral tank (reuse)
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/"
     }
   ]
@@ -461,6 +460,7 @@ const AuthScreen = ({ onLogin, onSignup }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -492,7 +492,6 @@ const AuthScreen = ({ onLogin, onSignup }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
       <div className="absolute top-10 left-10 text-purple-200 animate-pulse"><Sparkles size={40} /></div>
-      <div className="absolute bottom-20 right-10 text-pink-200"><Flower2 size={60} /></div>
 
       <div className="relative z-10 w-full max-w-sm">
         <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-purple-100 mx-auto">
@@ -517,16 +516,29 @@ const AuthScreen = ({ onLogin, onSignup }) => {
             <Mail size={20} className="text-purple-300" />
             <input type="email" placeholder="Email Address" className="bg-transparent w-full outline-none text-slate-700" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
-          <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors">
+          <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors relative">
             <Key size={20} className="text-purple-300" />
-            <input type="password" placeholder="Password" className="bg-transparent w-full outline-none text-slate-700" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input 
+              type={showPassword ? "text" : "password"} 
+              placeholder="Password" 
+              className="bg-transparent w-full outline-none text-slate-700 pr-8" 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+            />
+            <button 
+              type="button" 
+              onClick={() => setShowPassword(!showPassword)} 
+              className="absolute right-4 text-purple-300 hover:text-purple-500"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
           
           {!isLogin && (
             <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors">
               <Key size={20} className="text-purple-300" />
               <input 
-                type="password" 
+                type={showPassword ? "text" : "password"} 
                 placeholder="Confirm Password" 
                 className="bg-transparent w-full outline-none text-slate-700" 
                 value={confirmPassword} 
@@ -746,7 +758,7 @@ const HomeScreen = ({ user, setTab }) => (
 
 const BookScreen = () => (
   <div className="pb-32 animate-in fade-in duration-700">
-    <div className="px-6 pt-12 pb-8 sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-purple-50">
+    <div className="px-6 pt-12 pb-8 bg-white/95 backdrop-blur-sm border-b border-purple-50">
       <h2 className="text-3xl font-heading font-bold text-slate-800">Services</h2>
       <p className="text-slate-500 mt-2 text-sm">Holistic care for you & baby.</p>
     </div>
@@ -789,7 +801,7 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
-      <div className="px-6 pt-12 pb-8 sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-purple-50">
+      <div className="px-6 pt-12 pb-8 bg-white/95 backdrop-blur-sm border-b border-purple-50">
         <h2 className="text-3xl font-heading font-bold text-slate-800">Resources</h2>
         <p className="text-slate-500 mt-2 text-sm">Expert advice from the blog.</p>
       </div>
