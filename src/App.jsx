@@ -742,7 +742,7 @@ const HomeScreen = ({ user, setTab }) => (
              <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
              <p className="text-slate-600 text-sm">Read the full guide.</p>
           </div>
-          <img src="https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=300&q=80" className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" alt="decoration" />
+          <SafeImage src="https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=300&q=80" className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
         </div>
         <div onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center">
            <div>
