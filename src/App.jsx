@@ -6,6 +6,14 @@ import {
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
   Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff
 } from 'lucide-react';
+import { initializeApp } from 'firebase/app';
+import { 
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, signOut, updateProfile 
+} from 'firebase/auth';
+import { 
+  getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, updateDoc 
+} from 'firebase/firestore';
 
 // ==========================================
 // 🎨 CONTENT MANAGER
@@ -27,7 +35,6 @@ const APP_CONTENT = {
     website: "https://lactationlotus.com"
   },
   images: {
-    // Slideshow Images (Pink Lotus Flowers)
     slideshow: [
       "https://images.pexels.com/photos/2171292/pexels-photo-2171292.jpeg?auto=compress&cs=tinysrgb&w=800",
       "https://images.pexels.com/photos/2676166/pexels-photo-2676166.jpeg?auto=compress&cs=tinysrgb&w=800",
@@ -35,11 +42,9 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/28662788/pexels-photo-28662788.jpeg?auto=compress&cs=tinysrgb&w=800",
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
-    // Tracker Background
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
   },
-  // Default posts if API fails
   wpPosts: [
     {
       id: 1,
@@ -63,14 +68,13 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/blog"
     }
   ],
-  // FULL SERVICE MENU
   services: [
     {
       id: "prenatal-home",
       title: "In-Home Prenatal Consultant",
       price: "Book Now",
       desc: "Prepare for your journey in the comfort of your home.",
-      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80", // Pregnant grass (sM7LSdKVbQs)
+      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/prenatal-lactation-home-visit/"
     },
     {
@@ -78,7 +82,7 @@ const APP_CONTENT = {
       title: "Virtual Prenatal Consultation",
       price: "Book Now",
       desc: "Expert guidance to get ready for baby, online.",
-      img: "https://images.unsplash.com/photo-1544452589-9f447788fa53?auto=format&fit=crop&w=800&q=80", // Pregnant plants (8r1hxU8OfXA)
+      img: "https://images.unsplash.com/photo-1544452589-9f447788fa53?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/prenatal-lactation-virtual/"
     },
     {
@@ -86,7 +90,7 @@ const APP_CONTENT = {
       title: "In-Home Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Comprehensive support for new parents.",
-      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80", // Breastfeeding (Nrj19cFi6OE)
+      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/"
     },
     {
@@ -94,7 +98,7 @@ const APP_CONTENT = {
       title: "In-Home Postpartum (Returning Family)",
       price: "Book Now",
       desc: "Support for your growing family.",
-      img: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", // Holding baby (HA4Bxh9AvDw)
+      img: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/"
     },
     {
@@ -102,7 +106,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Expert care via secure video chat.",
-      img: "https://images.unsplash.com/photo-1590611936760-eeb9f5978ca6?auto=format&fit=crop&w=800&q=80", // Black shirt baby (-o-sq9mBtsY)
+      img: "https://images.unsplash.com/photo-1590611936760-eeb9f5978ca6?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/"
     },
     {
@@ -110,7 +114,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (Returning)",
       price: "Book Now",
       desc: "Refresh your knowledge and troubleshoot.",
-      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80", // Floral tank (82KmKGNteuo)
+      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-virtual/"
     },
     {
@@ -118,7 +122,7 @@ const APP_CONTENT = {
       title: "Virtual Follow-Up Visit",
       price: "Book Now",
       desc: "Check-in on your progress.",
-      img: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80", // Person holding baby (9AbnIn30Iao)
+      img: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/virtual-follow-up-consultation/"
     },
     {
@@ -126,16 +130,15 @@ const APP_CONTENT = {
       title: "In-Home Follow-Up Consult",
       price: "Book Now",
       desc: "Adjusting the plan in person.",
-      img: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=800&q=80", // Baby picture/hands (P4_ET-WHhBY)
+      img: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/in-home-follow-up-consultation/"
     },
-    // CLASSES
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
       price: "Register",
       desc: "Virtual Private Class. Prepare for the big day.",
-      img: "https://images.unsplash.com/photo-1604917540294-142273673c6a?auto=format&fit=crop&w=800&q=80", // Striped dress pregnant (xOIPx9C3hy4)
+      img: "https://images.unsplash.com/photo-1604917540294-142273673c6a?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/"
     },
     {
@@ -143,7 +146,7 @@ const APP_CONTENT = {
       title: "Class: Virtual Prenatal Breastfeeding",
       price: "Register",
       desc: "Learn the fundamentals before baby arrives.",
-      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80", // Pregnant grass (reuse)
+      img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/"
     },
     {
@@ -151,7 +154,7 @@ const APP_CONTENT = {
       title: "Class: Newborn & Postpartum Care",
       price: "Register",
       desc: "What to expect in the 4th trimester.",
-      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80", // Breastfeeding (reuse)
+      img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/"
     },
     {
@@ -159,7 +162,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Register",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80", // Floral tank (reuse)
+      img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80",
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/"
     }
   ]
@@ -177,112 +180,122 @@ const THEMES = {
 };
 
 // ==========================================
-// 🔐 LOCAL AUTH SYSTEM
+// ⚙️ FIREBASE SETUP
 // ==========================================
-const useLocalAuth = () => {
+// REPLACE THIS CONFIG WITH YOUR OWN FROM FIREBASE CONSOLE
+const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:123456"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+// ==========================================
+// 🔐 CLOUD AUTH SYSTEM
+// ==========================================
+const useAuth = () => {
   const [user, setUser] = useState(null);
+  const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('lotus_user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        // Fetch user profile (theme, tier) from Firestore
+        const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          setUserData(snap.data());
+        } else {
+          // Initialize new user profile
+          const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' };
+          await setDoc(userRef, defaultData);
+          setUserData(defaultData);
+        }
+        
+        // Real-time listener for profile changes
+        const unsubProfile = onSnapshot(userRef, (doc) => {
+          if (doc.exists()) setUserData(doc.data());
+        });
+        return () => unsubProfile();
+      } else {
+        setUserData(null);
+      }
+      setLoading(false);
+    });
+    return () => unsubscribe();
   }, []);
 
-  const login = (email, password) => {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const users = JSON.parse(localStorage.getItem('lotus_users') || '[]');
-        const foundUser = users.find(u => u.email === email && u.password === password);
-        if (foundUser) {
-          localStorage.setItem('lotus_user', JSON.stringify(foundUser));
-          setUser(foundUser);
-          resolve(foundUser);
-        } else {
-          reject("Invalid email or password");
-        }
-      }, 800);
-    });
+  const login = async (email, password) => {
+    await signInWithEmailAndPassword(auth, email, password);
   };
 
-  const signup = (name, email, password) => {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const users = JSON.parse(localStorage.getItem('lotus_users') || '[]');
-        if (users.find(u => u.email === email)) {
-          reject("Email already exists");
-          return;
-        }
-        const newUser = { 
-          id: Date.now(), 
-          name, 
-          email, 
-          password, 
-          tier: 'free',
-          bgTheme: 'default',
-          avatar: null 
-        };
-        users.push(newUser);
-        localStorage.setItem('lotus_users', JSON.stringify(users));
-        localStorage.setItem('lotus_user', JSON.stringify(newUser));
-        setUser(newUser);
-        resolve(newUser);
-      }, 800);
-    });
+  const signup = async (name, email, password) => {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    // Initialize profile immediately
+    const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main');
+    await setDoc(userRef, { tier: 'free', bgTheme: 'default', name: name });
   };
 
-  const updateUser = (updates) => {
+  const logout = async () => {
+    await signOut(auth);
+  };
+
+  const updateUser = async (updates) => {
     if (!user) return;
-    const updatedUser = { ...user, ...updates };
-    localStorage.setItem('lotus_user', JSON.stringify(updatedUser));
-    setUser(updatedUser);
-    const users = JSON.parse(localStorage.getItem('lotus_users') || '[]');
-    const newUsers = users.map(u => u.id === user.id ? updatedUser : u);
-    localStorage.setItem('lotus_users', JSON.stringify(newUsers));
+    const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+    await updateDoc(userRef, updates);
   };
 
-  const logout = () => {
-    localStorage.removeItem('lotus_user');
-    setUser(null);
+  const redeemCode = async (code) => {
+    if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
+      await updateUser({ tier: 'premium' });
+      return true;
+    } else {
+      throw new Error("Invalid Access Code");
+    }
   };
 
-  const redeemCode = (code) => {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
-          updateUser({ tier: 'premium' });
-          resolve(true);
-        } else {
-          reject("Invalid Access Code");
-        }
-      }, 600);
-    });
-  };
-
-  return { user, loading, login, signup, logout, redeemCode, updateUser };
+  return { user, userData, loading, login, signup, logout, redeemCode, updateUser };
 };
 
 const useTrackerData = (userId) => {
   const [logs, setLogs] = useState([]);
 
   useEffect(() => {
-    if (!userId) return;
-    const allLogs = JSON.parse(localStorage.getItem('lotus_logs') || '{}');
-    const userLogs = allLogs[userId] || [];
-    setLogs(userLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)));
+    if (!userId) {
+      setLogs([]);
+      return;
+    }
+    
+    // Using strict path as per rules: /artifacts/{appId}/users/{userId}/{collectionName}
+    const q = collection(db, 'artifacts', appId, 'users', userId, 'logs');
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      // Sort locally to avoid index requirements
+      data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      setLogs(data);
+    });
+    
+    return () => unsubscribe();
   }, [userId]);
 
-  const addLog = (logData) => {
+  const addLog = async (logData) => {
     if (!userId) return;
-    const newLog = { id: Date.now(), timestamp: new Date().toISOString(), ...logData };
-    const allLogs = JSON.parse(localStorage.getItem('lotus_logs') || '{}');
-    const userLogs = allLogs[userId] || [];
-    const updatedUserLogs = [newLog, ...userLogs];
-    allLogs[userId] = updatedUserLogs;
-    localStorage.setItem('lotus_logs', JSON.stringify(allLogs));
-    setLogs(updatedUserLogs);
+    await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'logs'), {
+      timestamp: new Date().toISOString(),
+      ...logData
+    });
   };
 
   return { logs, addLog };
@@ -317,8 +330,6 @@ const SlideshowHeader = ({ images, children }) => {
         </div>
       ))}
       <div className="absolute inset-0 bg-gradient-to-t from-purple-900/60 via-purple-500/20 to-transparent mix-blend-multiply"></div>
-      
-      {/* Content Overlay */}
       <div className="absolute inset-0 z-10">
         {children}
       </div>
@@ -468,12 +479,10 @@ const AuthScreen = ({ onLogin, onSignup }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
     if (!isLogin && password !== confirmPassword) {
       setError("Passwords do not match");
       return;
     }
-
     setIsLoading(true);
     try {
       if (isLogin) {
@@ -483,7 +492,13 @@ const AuthScreen = ({ onLogin, onSignup }) => {
         await onSignup(name, email, password);
       }
     } catch (err) {
-      setError(err.toString());
+      // Improve Firebase error messages
+      let msg = err.message;
+      if (msg.includes("auth/email-already-in-use")) msg = "Email already registered";
+      if (msg.includes("auth/invalid-email")) msg = "Invalid email address";
+      if (msg.includes("auth/weak-password")) msg = "Password should be at least 6 characters";
+      if (msg.includes("auth/wrong-password") || msg.includes("auth/user-not-found") || msg.includes("auth/invalid-credential")) msg = "Invalid email or password";
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -567,18 +582,13 @@ const TrackerScreen = ({ user }) => {
   const [timer, setTimer] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [side, setSide] = useState('left');
-  
-  // Sleep Timer State
   const [sleepTimer, setSleepTimer] = useState(0);
   const [isSleepActive, setIsSleepActive] = useState(false);
-
   const intervalRef = useRef(null);
   const sleepRef = useRef(null);
-  const { logs, addLog } = useTrackerData(user?.id);
+  const { logs, addLog } = useTrackerData(user?.uid);
 
-  // Feeding Timer Effect
   useEffect(() => () => clearInterval(intervalRef.current), []);
-  // Sleep Timer Effect
   useEffect(() => () => clearInterval(sleepRef.current), []);
 
   const toggleTimer = () => {
@@ -613,7 +623,6 @@ const TrackerScreen = ({ user }) => {
 
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
-      {/* Background Image */}
       <div className="fixed inset-0 z-0">
         <SafeImage src={APP_CONTENT.images.trackerBg} className="w-full h-full object-cover opacity-20" />
         <div className="absolute inset-0 bg-gradient-to-b from-white via-white/80 to-pink-50/90"></div>
@@ -626,7 +635,6 @@ const TrackerScreen = ({ user }) => {
         </div>
 
         <div className="px-6 space-y-6">
-          {/* BREASTFEEDING TIMER */}
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-xl border border-white/50 relative overflow-hidden">
             <div className="flex items-center justify-center gap-2 mb-4 text-purple-600 font-bold uppercase tracking-wider text-xs">
               <Timer size={14} /> Breastfeeding
@@ -637,13 +645,11 @@ const TrackerScreen = ({ user }) => {
                 <button key={s} onClick={() => setSide(s)} className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg uppercase transition-all duration-300 shadow-md ${side === s ? 'bg-gradient-to-br from-purple-400 to-pink-400 text-white shadow-lg shadow-purple-200 scale-110' : 'bg-white text-slate-400 border border-slate-200'}`}>{s[0]}</button>
               ))}
             </div>
-            {/* PASTEL GRADIENT BUTTON */}
             <button onClick={toggleTimer} className={`w-full py-4 rounded-xl font-bold text-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-lg ${isActive ? 'bg-rose-100 text-rose-600 border border-rose-200' : 'bg-gradient-to-r from-purple-300 to-pink-300 text-white hover:opacity-90'}`}>
               {isActive ? <><Pause size={18} /> Finish Feed</> : <><Play size={18} /> Start Timer</>}
             </button>
           </div>
 
-          {/* SLEEP TRACKER */}
           <div className="bg-indigo-50/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-lg border border-indigo-100 relative overflow-hidden">
              <div className="flex items-center justify-center gap-2 mb-4 text-indigo-600 font-bold uppercase tracking-wider text-xs">
               <MoonStar size={14} /> Sleep
@@ -654,7 +660,6 @@ const TrackerScreen = ({ user }) => {
             </button>
           </div>
 
-          {/* PUMP LOG (Quick Add) */}
           <div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 flex justify-between items-center shadow-lg border border-teal-100">
              <div className="flex items-center gap-3">
                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm"><Milk size={20} /></div>
@@ -722,7 +727,7 @@ const HomeScreen = ({ user, setTab }) => (
         </div>
       </div>
       <div className="absolute bottom-0 left-0 w-full p-8 text-white">
-        <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">Welcome Back, {user.name?.split(' ')[0]}</h1>
+        <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">Welcome Back, {user.displayName?.split(' ')[0] || 'Mama'}</h1>
         <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">Your wellness journey continues here.</p>
         <div className="flex gap-3">
           <button onClick={() => setTab('track')} className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"><Timer size={14}/> Track</button>
@@ -781,7 +786,7 @@ const BookScreen = () => (
 );
 
 const LibraryScreen = ({ user, triggerUpgrade }) => {
-  const isPremium = user?.tier === 'premium';
+  const isPremium = user?.userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -838,6 +843,7 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
 
 const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
   const fileInputRef = useRef(null);
+  const isPremium = user?.userData?.tier === 'premium';
 
   const backgrounds = {
     default: "bg-[#FDFCFE]",
@@ -863,11 +869,11 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
       <div className="px-6 pt-16 pb-8 text-center">
         <div className="relative w-32 h-32 mx-auto mb-6">
           <div className="w-full h-full rounded-full p-1 bg-gradient-to-br from-purple-200 to-pink-200 shadow-2xl shadow-purple-100 overflow-hidden">
-             {user.avatar ? (
-               <img src={user.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
+             {user?.userData?.avatar ? (
+               <img src={user.userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
              ) : (
                <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl font-heading font-bold text-purple-400">
-                 {user.name[0]}
+                 {user?.displayName?.[0]}
                </div>
              )}
           </div>
@@ -880,10 +886,10 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
           <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
         </div>
 
-        <h2 className="text-3xl font-heading font-bold text-slate-800">{user.name}</h2>
-        <p className="text-sm text-slate-500 mt-1">{user.email}</p>
+        <h2 className="text-3xl font-heading font-bold text-slate-800">{user?.displayName}</h2>
+        <p className="text-sm text-slate-500 mt-1">{user?.email}</p>
         <span className="inline-block mt-4 px-4 py-1 bg-white/60 border border-purple-100 rounded-full text-xs font-bold uppercase tracking-widest text-purple-600">
-          {user.tier === 'premium' ? 'Premium Member' : 'Free Account'}
+          {isPremium ? 'Premium Member' : 'Free Account'}
         </span>
       </div>
 
@@ -898,14 +904,14 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
               <button 
                 key={bgKey}
                 onClick={() => updateUser({ bgTheme: bgKey })}
-                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${user.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
+                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${user?.userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
               />
             ))}
           </div>
         </div>
 
         <div className="space-y-4">
-          {user.tier !== 'premium' && (
+          {!isPremium && (
              <button onClick={triggerUpgrade} className="w-full bg-gradient-to-r from-orange-100 to-amber-100 p-1 rounded-2xl group shadow-lg">
                 <div className="bg-white/60 p-5 flex items-center gap-4 rounded-xl group-hover:bg-white/80 transition-colors">
                   <Star className="text-orange-400 fill-orange-400" size={24} />
@@ -929,9 +935,9 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [showUpgrade, setShowUpgrade] = useState(false);
-  const { user, loading, login, signup, logout, redeemCode, updateUser } = useLocalAuth();
+  const { user, userData, loading, login, signup, logout, redeemCode, updateUser } = useAuth();
 
-  const currentTheme = user?.bgTheme && THEMES[user.bgTheme] ? THEMES[user.bgTheme] : THEMES.default;
+  const currentTheme = userData?.bgTheme && THEMES[userData.bgTheme] ? THEMES[userData.bgTheme] : THEMES.default;
 
   if (loading) return <div className="min-h-screen bg-purple-50 flex items-center justify-center"><div className="w-12 h-12 border-4 border-purple-200 border-t-purple-500 rounded-full animate-spin"/></div>;
 
@@ -954,8 +960,8 @@ export default function App() {
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} />}
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
-        {activeTab === 'learn' && <LibraryScreen user={user} triggerUpgrade={() => setShowUpgrade(true)} />}
-        {activeTab === 'profile' && <ProfileScreen user={user} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} />}
+        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} />}
+        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} />}
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
         {/* UPGRADE MODAL */}
