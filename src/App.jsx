@@ -208,28 +208,47 @@ const useAuth = () => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
-        const snap = await getDoc(userRef);
-        if (snap.exists()) {
-          setUserData(snap.data());
+      try {
+        setUser(currentUser);
+        if (currentUser) {
+          const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+          
+          try {
+            const snap = await getDoc(userRef);
+            if (snap.exists()) {
+              setUserData(snap.data());
+            } else {
+              const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' };
+              await setDoc(userRef, defaultData);
+              setUserData(defaultData);
+            }
+          } catch (dbErr) {
+            console.warn("Using default profile due to DB access:", dbErr);
+            // Fallback so the app doesn't hang on white screen
+            setUserData({ tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' });
+          }
         } else {
-          const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' };
-          await setDoc(userRef, defaultData);
-          setUserData(defaultData);
+          setUserData(null);
         }
-        const unsubProfile = onSnapshot(userRef, (doc) => {
-          if (doc.exists()) setUserData(doc.data());
-        });
-        return () => unsubProfile();
-      } else {
-        setUserData(null);
+      } catch (err) {
+        console.error("Auth State Error:", err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
     return () => unsubscribe();
   }, []);
+
+  // Separate effect for real-time profile updates (prevents blocking)
+  useEffect(() => {
+    if (!user) return;
+    const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+    const unsubscribe = onSnapshot(userRef, (doc) => {
+      if (doc.exists()) setUserData(doc.data());
+    }, (err) => console.log("Profile sync error (non-fatal):", err));
+    
+    return () => unsubscribe();
+  }, [user]);
 
   const login = async (email, password) => {
     await signInWithEmailAndPassword(auth, email, password);
@@ -277,7 +296,7 @@ const useTrackerData = (userId) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
       setLogs(data);
-    });
+    }, (err) => console.log("Tracker sync error:", err));
     return () => unsubscribe();
   }, [userId]);
 
