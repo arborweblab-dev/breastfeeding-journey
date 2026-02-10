@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Home, Calendar, BookOpen, User, Lock, ChevronRight, Star, Heart, 
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, BookMarked,
+  Filter
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -12,7 +13,7 @@ import {
   createUserWithEmailAndPassword, signOut, updateProfile 
 } from 'firebase/auth';
 import { 
-  getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, updateDoc 
+  getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, updateDoc, query, orderBy 
 } from 'firebase/firestore';
 
 // ==========================================
@@ -26,8 +27,7 @@ const APP_CONTENT = {
   },
   settings: {
     accessCode: "LOTUS-VIP", 
-    // Ensure _embed is present to get images
-    wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=10", 
+    wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=20", 
   },
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
@@ -48,33 +48,8 @@ const APP_CONTENT = {
     servicesHeader: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", 
     resourcesHeader: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80",
   },
-  // Fallback posts if API connection fails
-  wpPosts: [
-    {
-      id: 1,
-      title: "5 Tips for a Better Latch",
-      excerpt: "Struggling with latch? Here are the top techniques to try at home.",
-      image: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=400&q=80",
-      link: "https://lactationlotus.com/blog",
-      locked: false
-    },
-    {
-      id: 2,
-      title: "Is My Baby Getting Enough?",
-      excerpt: "Diaper counts and weight gain: What to look for in the first week.",
-      image: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=400&q=80",
-      link: "https://lactationlotus.com/blog",
-      locked: false
-    },
-    {
-      id: 3,
-      title: "Pumping 101",
-      excerpt: "How to size your flanges and maximize your output.",
-      image: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=400&q=80",
-      link: "https://lactationlotus.com/blog",
-      locked: true // Example of locked content
-    }
-  ],
+  // Fallback posts
+  wpPosts: [],
   services: [
     {
       id: "prenatal-home",
@@ -223,14 +198,19 @@ const useAuth = () => {
             if (snap.exists()) {
               setUserData(snap.data());
             } else {
-              const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' };
+              const defaultData = { 
+                tier: 'free', 
+                bgTheme: 'default', 
+                name: currentUser.displayName || 'Mama',
+                savedPosts: [],
+                journeyProgress: 0
+              };
               await setDoc(userRef, defaultData);
               setUserData(defaultData);
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
-            // Fallback so the app doesn't hang on white screen
-            setUserData({ tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' });
+            setUserData({ tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 });
           }
         } else {
           setUserData(null);
@@ -244,14 +224,13 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  // Separate effect for real-time profile updates (prevents blocking)
+  // Sync Profile
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
-    }, (err) => console.log("Profile sync error (non-fatal):", err));
-    
+    }, (err) => console.log("Profile sync error:", err));
     return () => unsubscribe();
   }, [user]);
 
@@ -263,7 +242,7 @@ const useAuth = () => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main');
-    await setDoc(userRef, { tier: 'free', bgTheme: 'default', name: name });
+    await setDoc(userRef, { tier: 'free', bgTheme: 'default', name: name, savedPosts: [], journeyProgress: 0 });
   };
 
   const logout = async () => {
@@ -276,6 +255,16 @@ const useAuth = () => {
     await updateDoc(userRef, updates);
   };
 
+  const toggleSavedPost = async (postId) => {
+    if (!userData) return;
+    const currentSaved = userData.savedPosts || [];
+    const isSaved = currentSaved.includes(postId);
+    const newSaved = isSaved 
+      ? currentSaved.filter(id => id !== postId)
+      : [...currentSaved, postId];
+    await updateUser({ savedPosts: newSaved });
+  };
+
   const redeemCode = async (code) => {
     if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
       await updateUser({ tier: 'premium' });
@@ -285,7 +274,7 @@ const useAuth = () => {
     }
   };
 
-  return { user, userData, loading, login, signup, logout, redeemCode, updateUser };
+  return { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost };
 };
 
 const useTrackerData = (userId) => {
@@ -296,10 +285,9 @@ const useTrackerData = (userId) => {
       setLogs([]);
       return;
     }
-    const q = collection(db, 'artifacts', appId, 'users', userId, 'logs');
+    const q = query(collection(db, 'artifacts', appId, 'users', userId, 'logs'), orderBy('timestamp', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
       setLogs(data);
     }, (err) => console.log("Tracker sync error:", err));
     return () => unsubscribe();
@@ -330,7 +318,7 @@ const SafeImage = ({ src, className }) => {
   return <img src={src} className={className} onError={() => setError(true)} alt="" />;
 };
 
-const SlideshowHeader = ({ images, children }) => {
+const SlideshowHeader = ({ images, height = "h-[340px]", children }) => {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const interval = setInterval(() => {
@@ -340,7 +328,7 @@ const SlideshowHeader = ({ images, children }) => {
   }, [images]);
 
   return (
-    <div className="relative h-[340px] bg-slate-100 rounded-b-[40px] overflow-hidden shadow-xl shadow-purple-200/50 transition-all duration-1000">
+    <div className={`relative ${height} bg-slate-100 rounded-b-[40px] overflow-hidden shadow-xl shadow-purple-200/50 transition-all duration-1000`}>
       {images.map((img, i) => (
         <div key={i} className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`}>
           <SafeImage src={img} className="w-full h-full object-cover" />
@@ -356,6 +344,9 @@ const SectionHero = ({ image, title, subtitle }) => (
   <div className="relative h-[170px] bg-slate-100 rounded-b-[30px] overflow-hidden shadow-md">
     <SafeImage src={image} className="w-full h-full object-cover opacity-90" />
     <div className="absolute inset-0 bg-gradient-to-t from-purple-900/80 via-transparent to-transparent"></div>
+    <div className="absolute top-4 left-6">
+       <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain opacity-80" alt="logo" />
+    </div>
     <div className="absolute bottom-0 left-0 w-full p-6 text-white">
       <h2 className="text-2xl font-heading font-bold mb-1 drop-shadow-md">{title}</h2>
       <p className="text-white/90 text-xs font-medium">{subtitle}</p>
@@ -372,7 +363,7 @@ const NavBar = ({ activeTab, setTab }) => {
     { id: 'profile', icon: User, label: 'Me' },
   ];
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-purple-50 pb-safe shadow-[0_-5px_20px_rgba(219,39,119,0.1)]">
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-purple-50 pb-safe shadow-[0_-5px_20px_rgba(219,39,119,0.1)]">
       <div className="flex justify-between items-center px-6 py-3">
         {tabs.map(t => (
           <button 
@@ -390,6 +381,33 @@ const NavBar = ({ activeTab, setTab }) => {
 };
 
 // --- MODALS ---
+
+const PostModal = ({ post, onClose }) => {
+  if (!post) return null;
+  return (
+    <div className="fixed inset-0 z-[60] bg-white animate-in slide-in-from-bottom duration-300 flex flex-col">
+      <div className="relative h-64 shrink-0">
+        <SafeImage src={post.image} className="w-full h-full object-cover" />
+        <button 
+          onClick={onClose}
+          className="absolute top-4 right-4 bg-black/30 backdrop-blur text-white p-2 rounded-full hover:bg-black/50"
+        >
+          <X size={24} />
+        </button>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
+        <div className="absolute bottom-6 left-6 right-6">
+          <h2 className="text-2xl font-bold text-white font-heading leading-tight">{post.title}</h2>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6 pb-24 bg-white">
+        <div 
+          className="prose prose-purple prose-sm max-w-none text-slate-600"
+          dangerouslySetInnerHTML={{ __html: post.content }} 
+        />
+      </div>
+    </div>
+  );
+};
 
 const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
   const [code, setCode] = useState('');
@@ -418,7 +436,7 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
           <X size={24} />
@@ -756,7 +774,7 @@ const HomeScreen = ({ user, setTab }) => (
         <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">Your wellness journey continues here.</p>
         <div className="flex gap-3">
           <button onClick={() => setTab('track')} className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"><Timer size={14}/> Track</button>
-          <button onClick={() => window.open(APP_CONTENT.links.booking, '_blank')} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Calendar size={14}/> Book</button>
+          <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Globe size={14}/> Website</button>
         </div>
       </div>
     </SlideshowHeader>
@@ -811,33 +829,29 @@ const BookScreen = () => (
   </div>
 );
 
-const LibraryScreen = ({ user, triggerUpgrade }) => {
+const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
   const isPremium = user?.userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all'); // all, basic, premium
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        // Fetch posts from WordPress
         const res = await fetch(APP_CONTENT.settings.wpApiUrl);
         const data = await res.json();
-        
-        // Transform WP data to App data
         const loadedPosts = data.map(post => ({
           id: post.id,
           title: post.title.rendered,
           excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
+          content: post.content.rendered,
           image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
           link: post.link,
-          // Check ACF field 'content_tier' for premium status
           locked: post.acf?.content_tier === 'premium' 
         }));
-        
         setPosts(loadedPosts);
       } catch (e) {
         console.error("WP Fetch Error", e);
-        // Fallback to static data if fetch fails
         setPosts(APP_CONTENT.wpPosts);
       } finally {
         setLoading(false);
@@ -846,6 +860,13 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
     fetchPosts();
   }, []);
 
+  const filteredPosts = posts.filter(p => {
+    if (filter === 'all') return true;
+    if (filter === 'basic') return !p.locked;
+    if (filter === 'premium') return p.locked;
+    return true;
+  });
+
   return (
     <div className="pb-32 animate-in fade-in duration-700">
       <SectionHero 
@@ -853,45 +874,81 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
         title="Resources" 
         subtitle="Expert advice from the blog."
       />
-      <div className="px-6 space-y-6 mt-6">
-        {posts && posts.length > 0 ? (
-          posts.map((post) => (
-            <div key={post.id} className="bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex gap-4 cursor-pointer hover:shadow-xl transition-shadow" onClick={() => window.open(post.link, '_blank')}>
-              <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0">
-                <SafeImage src={post.image} className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1">
-                 <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2">{post.title}</h4>
-                 <p className="text-xs text-slate-500 line-clamp-2 mb-2">{post.excerpt}</p>
-                 <div className="flex justify-between items-center">
-                   <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read Post <ArrowRight size={10} /></span>
-                   {post.locked && !isPremium && (
-                     <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
-                   )}
-                 </div>
-              </div>
+      
+      {/* Filter Tabs */}
+      <div className="px-6 mt-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        {['all', 'basic', 'premium'].map(f => (
+          <button 
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${filter === f ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-500 border border-slate-100'}`}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-6 space-y-6 mt-4">
+        {filteredPosts.map((post) => (
+          <div key={post.id} className="bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
+            <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0">
+              <SafeImage src={post.image} className="w-full h-full object-cover" />
             </div>
-          ))
-        ) : (
-          <div className="text-center py-10 text-slate-400">Loading resources...</div>
-        )}
-        
-        {!isPremium && (
-          <div className="mt-8 bg-gradient-to-br from-purple-500 to-pink-500 p-8 rounded-3xl text-center relative overflow-hidden shadow-2xl shadow-purple-200">
-            <Zap className="w-10 h-10 mx-auto mb-4 text-white animate-pulse" fill="currentColor" />
-            <h3 className="font-heading font-bold text-2xl text-white mb-2">Join the Inner Circle</h3>
-            <p className="text-white/90 text-sm font-medium mb-8">Unlock exclusive video classes and downloadable guides.</p>
-            <button onClick={triggerUpgrade} className="w-full bg-white text-purple-600 font-bold py-4 rounded-xl uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Upgrade to Unlock</button>
+            <div className="flex-1" onClick={() => {
+              if (post.locked && !isPremium) triggerUpgrade();
+              else setViewingPost(post);
+            }}>
+               <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2">{post.title}</h4>
+               <div className="flex justify-between items-center mt-2">
+                 <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
+                 {post.locked && !isPremium && (
+                   <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
+                 )}
+               </div>
+            </div>
+            {/* Heart Button */}
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleSavedPost(post);
+              }}
+              className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.some(p => p.id === post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
+            >
+              <Heart size={16} fill={savedPosts.some(p => p.id === post.id) ? "currentColor" : "none"} />
+            </button>
           </div>
-        )}
+        ))}
       </div>
     </div>
   );
 };
 
-const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser, setTab }) => {
+const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
-  const isPremium = user?.userData?.tier === 'premium';
+  const isPremium = userData?.tier === 'premium';
+
+  // Calculate Summary
+  const summary = useMemo(() => {
+    const last30 = logs.filter(l => new Date(l.timestamp) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
+    return {
+      feeds: last30.filter(l => l.type === 'feed').length,
+      sleep: last30.filter(l => l.type === 'sleep').reduce((acc, curr) => acc + (curr.duration || 0)/3600, 0).toFixed(1), // hours
+      diapers: last30.filter(l => l.type === 'diaper').length
+    };
+  }, [logs]);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => updateUser({ avatar: reader.result });
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleProgressUpdate = (val) => {
+    updateUser({ journeyProgress: val });
+  };
 
   const backgrounds = {
     default: "bg-[#FDFCFE]",
@@ -901,104 +958,113 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser, setTab }) => 
     sunset: "bg-gradient-to-br from-orange-50 to-pink-50",
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        updateUser({ avatar: reader.result });
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   return (
-    <div className={`pb-32 animate-in fade-in duration-700 min-h-screen`}>
-      <div className="px-6 pt-16 pb-8 text-center">
-        <div className="relative w-32 h-32 mx-auto mb-6">
-          <div className="w-full h-full rounded-full p-1 bg-gradient-to-br from-purple-200 to-pink-200 shadow-2xl shadow-purple-100 overflow-hidden">
-             {user?.userData?.avatar ? (
-               <img src={user.userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
-             ) : (
-               <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl font-heading font-bold text-purple-400">
-                 {user?.displayName?.[0]}
-               </div>
-             )}
+    <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
+      <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
+        <div className="absolute top-6 left-6">
+           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
+           <div className="relative w-24 h-24 mb-3">
+              <div className="w-full h-full rounded-full p-1 bg-white/30 backdrop-blur shadow-2xl overflow-hidden">
+                 {userData?.avatar ? (
+                   <img src={userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
+                 ) : (
+                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-3xl font-heading font-bold text-purple-400">
+                     {user?.displayName?.[0]}
+                   </div>
+                 )}
+              </div>
+              <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-lg text-slate-600 hover:text-purple-600">
+                <Camera size={14} />
+              </button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+           </div>
+           <h2 className="text-2xl font-heading font-bold">{user?.displayName}</h2>
+           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">
+             {isPremium ? 'Premium Member' : 'Free Account'}
+           </span>
+        </div>
+      </SlideshowHeader>
+
+      <div className="px-6 mt-6 space-y-6">
+        {/* Progress Bar */}
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
+          <div className="flex justify-between items-end mb-2">
+            <h3 className="font-bold text-slate-700 text-sm">My Journey Goal</h3>
+            <span className="text-xs font-bold text-purple-600">{userData?.journeyProgress || 0} Months</span>
           </div>
-          <button 
-            onClick={() => fileInputRef.current.click()}
-            className="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-lg text-slate-600 hover:text-purple-600 border border-slate-100"
-          >
-            <Camera size={16} />
-          </button>
-          <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+          <input 
+            type="range" 
+            min="0" max="24" 
+            value={userData?.journeyProgress || 0} 
+            onChange={(e) => handleProgressUpdate(e.target.value)}
+            className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500"
+          />
+          <p className="text-center text-xs text-slate-400 mt-2 italic">"You are doing amazing, Mama. Every drop counts."</p>
         </div>
 
-        <h2 className="text-3xl font-heading font-bold text-slate-800">{user?.displayName}</h2>
-        <p className="text-sm text-slate-500 mt-1">{user?.email}</p>
-        <span className="inline-block mt-4 px-4 py-1 bg-white/60 border border-purple-100 rounded-full text-xs font-bold uppercase tracking-widest text-purple-600">
-          {isPremium ? 'Premium Member' : 'Free Account'}
-        </span>
-      </div>
+        {/* Summary Report */}
+        {logs.length > 0 && (
+          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
+            <h3 className="font-bold text-slate-700 text-sm mb-4">Last 30 Days</h3>
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p className="text-xl font-bold text-slate-800">{summary.feeds}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Feeds</p>
+              </div>
+              <div className="border-x border-slate-100">
+                <p className="text-xl font-bold text-slate-800">{summary.sleep}h</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Sleep</p>
+              </div>
+              <div>
+                <p className="text-xl font-bold text-slate-800">{summary.diapers}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Diapers</p>
+              </div>
+            </div>
+          </div>
+        )}
 
-      <div className="px-6 mt-4">
-        {/* Background Picker */}
-        <div className="bg-white/60 backdrop-blur rounded-2xl p-4 mb-6 border border-slate-100 shadow-md">
+        {/* Saved Posts */}
+        {savedPosts.length > 0 && (
+          <div>
+            <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
+            <div className="space-y-3">
+              {savedPosts.map(post => (
+                <div key={post.id} onClick={() => setViewingPost(post)} className="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3 cursor-pointer hover:bg-slate-50">
+                  <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0"><img src={post.image} className="w-full h-full object-cover" /></div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-slate-700 text-sm truncate">{post.title}</h4>
+                    <span className="text-[10px] text-purple-500 font-bold uppercase">Read Now</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* External Link */}
+        <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-slate-800 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-700 transition-colors">
+          Visit Website <ExternalLink size={14} />
+        </button>
+
+        {/* Theme Picker */}
+        <div className="bg-white/60 backdrop-blur rounded-2xl p-4 border border-slate-100 shadow-sm">
           <div className="flex items-center gap-2 mb-3 text-slate-600 font-bold text-xs uppercase tracking-wide">
-            <Palette size={14} /> Theme (Applies Globally)
+            <Palette size={14} /> App Theme
           </div>
           <div className="flex gap-3 justify-between">
             {Object.keys(backgrounds).map((bgKey) => (
               <button 
                 key={bgKey}
                 onClick={() => updateUser({ bgTheme: bgKey })}
-                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${user?.userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
+                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
               />
             ))}
           </div>
         </div>
 
-        {/* Premium Shortcuts */}
-        {isPremium && (
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-3 px-1">Quick Track</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-pink-50 flex items-center gap-3 hover:bg-pink-50 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center"><Timer size={16} /></div>
-                <span className="text-xs font-bold text-slate-700">Feeding</span>
-              </button>
-              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-indigo-50 flex items-center gap-3 hover:bg-indigo-50 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center"><MoonStar size={16} /></div>
-                <span className="text-xs font-bold text-slate-700">Sleep</span>
-              </button>
-              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-teal-50 flex items-center gap-3 hover:bg-teal-50 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-500 flex items-center justify-center"><Milk size={16} /></div>
-                <span className="text-xs font-bold text-slate-700">Pump</span>
-              </button>
-              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-blue-50 flex items-center gap-3 hover:bg-blue-50 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center"><Droplets size={16} /></div>
-                <span className="text-xs font-bold text-slate-700">Diaper</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-4">
-          {!isPremium && (
-             <button onClick={triggerUpgrade} className="w-full bg-gradient-to-r from-orange-100 to-amber-100 p-1 rounded-2xl group shadow-lg">
-                <div className="bg-white/60 p-5 flex items-center gap-4 rounded-xl group-hover:bg-white/80 transition-colors">
-                  <Star className="text-orange-400 fill-orange-400" size={24} />
-                  <div className="flex-1 text-left">
-                    <h4 className="font-bold text-slate-800 uppercase text-sm">Upgrade Now</h4>
-                    <p className="text-xs text-slate-500 font-medium">Unlock full access</p>
-                  </div>
-                  <ChevronRight className="text-slate-400" />
-                </div>
-             </button>
-          )}
-          
-          <button onClick={logout} className="w-full mt-8 py-4 border-2 border-rose-100 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 hover:border-rose-200 rounded-xl transition-colors">Sign Out</button>
-        </div>
+        <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
     </div>
   );
@@ -1008,9 +1074,19 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser, setTab }) => 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [showUpgrade, setShowUpgrade] = useState(false);
-  const { user, userData, loading, login, signup, logout, redeemCode, updateUser } = useAuth();
+  const [viewingPost, setViewingPost] = useState(null);
+  const { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost } = useAuth();
+  const { logs } = useTrackerData(user?.uid);
 
   const currentTheme = userData?.bgTheme && THEMES[userData.bgTheme] ? THEMES[userData.bgTheme] : THEMES.default;
+
+  // Filter saved posts for Profile
+  const savedPosts = useMemo(() => {
+    if (!userData?.savedPosts) return [];
+    // Ideally fetch these, but for now we filter from loaded content if available, 
+    // or just store full objects. Storing full objects in profile is easier for this scale.
+    return userData.savedPosts; 
+  }, [userData]);
 
   if (loading) return <div className="min-h-screen bg-purple-50 flex items-center justify-center"><div className="w-12 h-12 border-4 border-purple-200 border-t-purple-500 rounded-full animate-spin"/></div>;
 
@@ -1022,6 +1098,8 @@ export default function App() {
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;700;800&display=swap');
         .font-heading { font-family: 'Playfair Display', serif; }
         .font-sans { font-family: 'Montserrat', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
       {/* SUBTLE WATERMARK BACKGROUND */}
@@ -1033,17 +1111,14 @@ export default function App() {
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} />}
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
-        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} />}
-        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} />}
+        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={userData?.savedPosts || []} />}
+        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
+        
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
-        {/* UPGRADE MODAL */}
-        <UpgradeModal 
-          isOpen={showUpgrade} 
-          onClose={() => setShowUpgrade(false)} 
-          onRedeem={redeemCode} 
-          userEmail={user.email}
-        />
+        {/* MODALS */}
+        <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} onRedeem={redeemCode} userEmail={user.email} />
+        <PostModal post={viewingPost} onClose={() => setViewingPost(null)} />
       </main>
     </div>
   );
