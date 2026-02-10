@@ -182,14 +182,13 @@ const THEMES = {
 // ==========================================
 // ⚙️ FIREBASE SETUP
 // ==========================================
-// REPLACE THIS CONFIG WITH YOUR OWN FROM FIREBASE CONSOLE
-const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "your-app.firebaseapp.com",
-  projectId: "your-app",
-  storageBucket: "your-app.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:123456"
+const firebaseConfig = {
+  apiKey: "AIzaSyBtazeHCh20SK3fonwEU1J8DfM7JX1bi8w",
+  authDomain: "breastfeeding-journey.firebaseapp.com",
+  projectId: "breastfeeding-journey",
+  storageBucket: "breastfeeding-journey.firebasestorage.app",
+  messagingSenderId: "733575858986",
+  appId: "1:733575858986:web:813578e79f620a4788ac53"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -241,7 +240,6 @@ const useAuth = () => {
   const signup = async (name, email, password) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
-    // Initialize profile immediately
     const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main');
     await setDoc(userRef, { tier: 'free', bgTheme: 'default', name: name });
   };
@@ -277,12 +275,11 @@ const useTrackerData = (userId) => {
       return;
     }
     
-    // Using strict path as per rules: /artifacts/{appId}/users/{userId}/{collectionName}
+    // Strict Path: /artifacts/{appId}/users/{userId}/logs
     const q = collection(db, 'artifacts', appId, 'users', userId, 'logs');
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      // Sort locally to avoid index requirements
       data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
       setLogs(data);
     });
@@ -492,7 +489,6 @@ const AuthScreen = ({ onLogin, onSignup }) => {
         await onSignup(name, email, password);
       }
     } catch (err) {
-      // Improve Firebase error messages
       let msg = err.message;
       if (msg.includes("auth/email-already-in-use")) msg = "Email already registered";
       if (msg.includes("auth/invalid-email")) msg = "Invalid email address";
