@@ -57,7 +57,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Prepare for your journey in the comfort of your home.",
       img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/prenatal-lactation-home-visit/"
+      link: "https://lactationlotus.com/prenatal-lactation-home-visit/",
+      type: "consult"
     },
     {
       id: "prenatal-virtual",
@@ -65,7 +66,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Expert guidance to get ready for baby, online.",
       img: "https://images.unsplash.com/photo-1544452589-9f447788fa53?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/prenatal-lactation-virtual/"
+      link: "https://lactationlotus.com/prenatal-lactation-virtual/",
+      type: "consult"
     },
     {
       id: "postpartum-home-new",
@@ -73,7 +75,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Comprehensive support for new parents.",
       img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/"
+      link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/",
+      type: "consult"
     },
     {
       id: "postpartum-home-return",
@@ -81,7 +84,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Support for your growing family.",
       img: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/"
+      link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/",
+      type: "consult"
     },
     {
       id: "postpartum-virtual-new",
@@ -89,7 +93,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Expert care via secure video chat.",
       img: "https://images.unsplash.com/photo-1590611936760-eeb9f5978ca6?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/"
+      link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/",
+      type: "consult"
     },
     {
       id: "postpartum-virtual-return",
@@ -97,7 +102,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Refresh your knowledge and troubleshoot.",
       img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/initial-postpartum-lactation-returning-virtual/"
+      link: "https://lactationlotus.com/initial-postpartum-lactation-returning-virtual/",
+      type: "consult"
     },
     {
       id: "followup-virtual",
@@ -105,7 +111,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Check-in on your progress.",
       img: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/virtual-follow-up-consultation/"
+      link: "https://lactationlotus.com/virtual-follow-up-consultation/",
+      type: "consult"
     },
     {
       id: "followup-home",
@@ -113,7 +120,8 @@ const APP_CONTENT = {
       price: "Book Now",
       desc: "Adjusting the plan in person.",
       img: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/in-home-follow-up-consultation/"
+      link: "https://lactationlotus.com/in-home-follow-up-consultation/",
+      type: "consult"
     },
     {
       id: "class-birth-prep",
@@ -121,7 +129,8 @@ const APP_CONTENT = {
       price: "Register",
       desc: "Virtual Private Class. Prepare for the big day.",
       img: "https://images.unsplash.com/photo-1604917540294-142273673c6a?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/"
+      link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/",
+      type: "class"
     },
     {
       id: "class-prenatal",
@@ -129,7 +138,8 @@ const APP_CONTENT = {
       price: "Register",
       desc: "Learn the fundamentals before baby arrives.",
       img: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/"
+      link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
+      type: "class"
     },
     {
       id: "class-newborn",
@@ -137,7 +147,8 @@ const APP_CONTENT = {
       price: "Register",
       desc: "What to expect in the 4th trimester.",
       img: "https://images.unsplash.com/photo-1628253747716-0c4f5c90fdda?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/"
+      link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
+      type: "class"
     },
     {
       id: "class-work",
@@ -145,7 +156,8 @@ const APP_CONTENT = {
       price: "Register",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=800&q=80",
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/"
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
+      type: "class"
     }
   ]
 };
@@ -363,16 +375,16 @@ const NavBar = ({ activeTab, setTab }) => {
     { id: 'profile', icon: User, label: 'Me' },
   ];
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-purple-50 pb-safe shadow-[0_-5px_20px_rgba(219,39,119,0.1)]">
-      <div className="flex justify-between items-center px-6 py-3">
+    <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-2 pointer-events-none">
+       <div className="bg-white/95 backdrop-blur-md border border-purple-50 shadow-2xl shadow-purple-900/20 rounded-2xl p-2 flex justify-between w-full max-w-md mx-4 pointer-events-auto">
         {tabs.map(t => (
           <button 
             key={t.id} 
             onClick={() => setTab(t.id)}
-            className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === t.id ? 'text-teal-600 -translate-y-1' : 'text-slate-400 hover:text-teal-400'}`}
+            className={`flex-1 flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300 ${activeTab === t.id ? 'text-teal-600 bg-teal-50' : 'text-slate-400 hover:text-teal-400'}`}
           >
-            <t.icon size={24} strokeWidth={activeTab === t.id ? 2.5 : 2} className={activeTab === t.id ? "drop-shadow-sm" : ""} />
-            <span className={`text-[10px] font-bold uppercase tracking-wider ${activeTab === t.id ? 'opacity-100 text-teal-600' : 'opacity-0 h-0 overflow-hidden'}`}>{t.label}</span>
+            <t.icon size={22} strokeWidth={activeTab === t.id ? 2.5 : 2} className={activeTab === t.id ? "drop-shadow-sm" : ""} />
+            <span className={`text-[9px] font-bold uppercase tracking-wider ${activeTab === t.id ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'}`}>{t.label}</span>
           </button>
         ))}
       </div>
@@ -399,11 +411,65 @@ const PostModal = ({ post, onClose }) => {
           <h2 className="text-2xl font-bold text-white font-heading leading-tight">{post.title}</h2>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-6 pb-24 bg-white">
+      <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
+        {/* Prose Styling for WP Content */}
         <div 
-          className="prose prose-purple prose-sm max-w-none text-slate-600"
+          className="prose prose-purple prose-sm max-w-none text-slate-600 prose-img:rounded-3xl prose-img:shadow-md prose-headings:font-heading prose-headings:text-slate-800"
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
+        
+        {/* CTA at Bottom */}
+        <div className="mt-12 bg-purple-50 p-6 rounded-3xl border border-purple-100 text-center">
+          <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
+          <p className="text-sm text-slate-500 mb-4">Book a consultation or class with Dee today.</p>
+          <button onClick={() => window.open(APP_CONTENT.links.booking, '_blank')} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-purple-700 transition-colors">
+            Book Now
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const BookingModal = ({ isOpen, onClose }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in slide-in-from-bottom duration-300">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+          <X size={24} />
+        </button>
+        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 text-center">Quick Booking</h3>
+        
+        <div className="space-y-3">
+          <button 
+            onClick={() => window.open(APP_CONTENT.links.booking, '_blank')}
+            className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"
+          >
+             <div className="flex items-center gap-3">
+               <div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div>
+               <div className="text-left">
+                 <span className="block font-bold text-sm">Consultations</span>
+                 <span className="text-[10px] opacity-90">In-home & Virtual</span>
+               </div>
+             </div>
+             <ChevronRight className="text-white/80" />
+          </button>
+          
+          <button 
+            onClick={() => window.open(APP_CONTENT.links.booking, '_blank')}
+            className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"
+          >
+             <div className="flex items-center gap-3">
+               <div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div>
+               <div className="text-left">
+                 <span className="block font-bold text-sm">Classes</span>
+                 <span className="text-[10px] opacity-90">Prenatal & Postpartum</span>
+               </div>
+             </div>
+             <ChevronRight className="text-white/80" />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -761,7 +827,7 @@ const TrackerScreen = ({ user }) => {
   );
 };
 
-const HomeScreen = ({ user, setTab }) => (
+const HomeScreen = ({ user, setTab, setShowBooking }) => (
   <div className="pb-32 animate-in fade-in duration-700">
     <SlideshowHeader images={APP_CONTENT.images.slideshow}>
       <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
@@ -774,7 +840,7 @@ const HomeScreen = ({ user, setTab }) => (
         <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">Your wellness journey continues here.</p>
         <div className="flex gap-3">
           <button onClick={() => setTab('track')} className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"><Timer size={14}/> Track</button>
-          <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Globe size={14}/> Website</button>
+          <button onClick={() => setShowBooking(true)} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Calendar size={14}/> Book</button>
         </div>
       </div>
     </SlideshowHeader>
@@ -804,276 +870,11 @@ const HomeScreen = ({ user, setTab }) => (
   </div>
 );
 
-const BookScreen = () => (
-  <div className="pb-32 animate-in fade-in duration-700">
-    <SectionHero 
-      image={APP_CONTENT.images.servicesHeader} 
-      title="Services" 
-      subtitle="Holistic care for you & baby."
-    />
-    <div className="px-6 space-y-6 mt-6">
-      {APP_CONTENT.services.map(s => (
-        <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
-          <div className="h-40 relative overflow-hidden">
-            <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-            <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
-          </div>
-          <div className="p-6">
-            <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
-            <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-            <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">View Details <ExternalLink size={14} /></button>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
-  const isPremium = user?.userData?.tier === 'premium';
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, basic, premium
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const res = await fetch(APP_CONTENT.settings.wpApiUrl);
-        const data = await res.json();
-        const loadedPosts = data.map(post => ({
-          id: post.id,
-          title: post.title.rendered,
-          excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
-          content: post.content.rendered,
-          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
-          link: post.link,
-          locked: post.acf?.content_tier === 'premium' 
-        }));
-        setPosts(loadedPosts);
-      } catch (e) {
-        console.error("WP Fetch Error", e);
-        setPosts(APP_CONTENT.wpPosts);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
-  }, []);
-
-  const filteredPosts = posts.filter(p => {
-    if (filter === 'all') return true;
-    if (filter === 'basic') return !p.locked;
-    if (filter === 'premium') return p.locked;
-    return true;
-  });
-
-  return (
-    <div className="pb-32 animate-in fade-in duration-700">
-      <SectionHero 
-        image={APP_CONTENT.images.resourcesHeader} 
-        title="Resources" 
-        subtitle="Expert advice from the blog."
-      />
-      
-      {/* Filter Tabs */}
-      <div className="px-6 mt-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-        {['all', 'basic', 'premium'].map(f => (
-          <button 
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${filter === f ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-500 border border-slate-100'}`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      <div className="px-6 space-y-6 mt-4">
-        {filteredPosts.map((post) => (
-          <div key={post.id} className="bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0">
-              <SafeImage src={post.image} className="w-full h-full object-cover" />
-            </div>
-            <div className="flex-1" onClick={() => {
-              if (post.locked && !isPremium) triggerUpgrade();
-              else setViewingPost(post);
-            }}>
-               <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2">{post.title}</h4>
-               <div className="flex justify-between items-center mt-2">
-                 <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
-                 {post.locked && !isPremium && (
-                   <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
-                 )}
-               </div>
-            </div>
-            {/* Heart Button */}
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleSavedPost(post);
-              }}
-              className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.some(p => p.id === post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
-            >
-              <Heart size={16} fill={savedPosts.some(p => p.id === post.id) ? "currentColor" : "none"} />
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
-  const fileInputRef = useRef(null);
-  const isPremium = userData?.tier === 'premium';
-
-  // Calculate Summary
-  const summary = useMemo(() => {
-    const last30 = logs.filter(l => new Date(l.timestamp) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
-    return {
-      feeds: last30.filter(l => l.type === 'feed').length,
-      sleep: last30.filter(l => l.type === 'sleep').reduce((acc, curr) => acc + (curr.duration || 0)/3600, 0).toFixed(1), // hours
-      diapers: last30.filter(l => l.type === 'diaper').length
-    };
-  }, [logs]);
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => updateUser({ avatar: reader.result });
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleProgressUpdate = (val) => {
-    updateUser({ journeyProgress: val });
-  };
-
-  const backgrounds = {
-    default: "bg-[#FDFCFE]",
-    purple: "bg-purple-50",
-    pink: "bg-pink-50",
-    teal: "bg-teal-50",
-    sunset: "bg-gradient-to-br from-orange-50 to-pink-50",
-  };
-
-  return (
-    <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
-      <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
-        <div className="absolute top-6 left-6">
-           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
-        </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
-           <div className="relative w-24 h-24 mb-3">
-              <div className="w-full h-full rounded-full p-1 bg-white/30 backdrop-blur shadow-2xl overflow-hidden">
-                 {userData?.avatar ? (
-                   <img src={userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
-                 ) : (
-                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-3xl font-heading font-bold text-purple-400">
-                     {user?.displayName?.[0]}
-                   </div>
-                 )}
-              </div>
-              <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-lg text-slate-600 hover:text-purple-600">
-                <Camera size={14} />
-              </button>
-              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
-           </div>
-           <h2 className="text-2xl font-heading font-bold">{user?.displayName}</h2>
-           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">
-             {isPremium ? 'Premium Member' : 'Free Account'}
-           </span>
-        </div>
-      </SlideshowHeader>
-
-      <div className="px-6 mt-6 space-y-6">
-        {/* Progress Bar */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
-          <div className="flex justify-between items-end mb-2">
-            <h3 className="font-bold text-slate-700 text-sm">My Journey Goal</h3>
-            <span className="text-xs font-bold text-purple-600">{userData?.journeyProgress || 0} Months</span>
-          </div>
-          <input 
-            type="range" 
-            min="0" max="24" 
-            value={userData?.journeyProgress || 0} 
-            onChange={(e) => handleProgressUpdate(e.target.value)}
-            className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500"
-          />
-          <p className="text-center text-xs text-slate-400 mt-2 italic">"You are doing amazing, Mama. Every drop counts."</p>
-        </div>
-
-        {/* Summary Report */}
-        {logs.length > 0 && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
-            <h3 className="font-bold text-slate-700 text-sm mb-4">Last 30 Days</h3>
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div>
-                <p className="text-xl font-bold text-slate-800">{summary.feeds}</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Feeds</p>
-              </div>
-              <div className="border-x border-slate-100">
-                <p className="text-xl font-bold text-slate-800">{summary.sleep}h</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Sleep</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold text-slate-800">{summary.diapers}</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Diapers</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Saved Posts */}
-        {savedPosts.length > 0 && (
-          <div>
-            <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
-            <div className="space-y-3">
-              {savedPosts.map(post => (
-                <div key={post.id} onClick={() => setViewingPost(post)} className="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3 cursor-pointer hover:bg-slate-50">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0"><img src={post.image} className="w-full h-full object-cover" /></div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-slate-700 text-sm truncate">{post.title}</h4>
-                    <span className="text-[10px] text-purple-500 font-bold uppercase">Read Now</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* External Link */}
-        <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-slate-800 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-700 transition-colors">
-          Visit Website <ExternalLink size={14} />
-        </button>
-
-        {/* Theme Picker */}
-        <div className="bg-white/60 backdrop-blur rounded-2xl p-4 border border-slate-100 shadow-sm">
-          <div className="flex items-center gap-2 mb-3 text-slate-600 font-bold text-xs uppercase tracking-wide">
-            <Palette size={14} /> App Theme
-          </div>
-          <div className="flex gap-3 justify-between">
-            {Object.keys(backgrounds).map((bgKey) => (
-              <button 
-                key={bgKey}
-                onClick={() => updateUser({ bgTheme: bgKey })}
-                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
-      </div>
-    </div>
-  );
-};
-
 // --- MAIN APP ---
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showBooking, setShowBooking] = useState(false);
   const [viewingPost, setViewingPost] = useState(null);
   const { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost } = useAuth();
   const { logs } = useTrackerData(user?.uid);
@@ -1108,7 +909,7 @@ export default function App() {
       />
 
       <main className="max-w-md mx-auto min-h-screen relative shadow-2xl bg-white/50 backdrop-blur-sm border-x border-slate-100">
-        {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} />}
+        {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
         {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={userData?.savedPosts || []} />}
@@ -1118,6 +919,7 @@ export default function App() {
         
         {/* MODALS */}
         <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} onRedeem={redeemCode} userEmail={user.email} />
+        <BookingModal isOpen={showBooking} onClose={() => setShowBooking(false)} />
         <PostModal post={viewingPost} onClose={() => setViewingPost(null)} />
       </main>
     </div>
