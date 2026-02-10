@@ -44,6 +44,8 @@ const APP_CONTENT = {
     ],
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
+    servicesHeader: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", 
+    resourcesHeader: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80",
   },
   wpPosts: [
     {
@@ -208,19 +210,15 @@ const useAuth = () => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        // Fetch user profile (theme, tier) from Firestore
         const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
         const snap = await getDoc(userRef);
         if (snap.exists()) {
           setUserData(snap.data());
         } else {
-          // Initialize new user profile
           const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' };
           await setDoc(userRef, defaultData);
           setUserData(defaultData);
         }
-        
-        // Real-time listener for profile changes
         const unsubProfile = onSnapshot(userRef, (doc) => {
           if (doc.exists()) setUserData(doc.data());
         });
@@ -274,16 +272,12 @@ const useTrackerData = (userId) => {
       setLogs([]);
       return;
     }
-    
-    // Strict Path: /artifacts/{appId}/users/{userId}/logs
     const q = collection(db, 'artifacts', appId, 'users', userId, 'logs');
-    
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
       setLogs(data);
     });
-    
     return () => unsubscribe();
   }, [userId]);
 
@@ -302,13 +296,18 @@ const useTrackerData = (userId) => {
 
 const SafeImage = ({ src, className }) => {
   const [error, setError] = useState(false);
-  if (error || !src) return <div className={`${className} bg-purple-50 flex items-center justify-center`}><ImageIcon className="text-purple-200" /></div>;
+  if (!src || error) {
+    return (
+      <div className={`${className} bg-purple-50 flex items-center justify-center`}>
+        <ImageIcon className="text-purple-200" />
+      </div>
+    );
+  }
   return <img src={src} className={className} onError={() => setError(true)} alt="" />;
 };
 
 const SlideshowHeader = ({ images, children }) => {
   const [index, setIndex] = useState(0);
-
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
@@ -319,20 +318,26 @@ const SlideshowHeader = ({ images, children }) => {
   return (
     <div className="relative h-[340px] bg-slate-100 rounded-b-[40px] overflow-hidden shadow-xl shadow-purple-200/50 transition-all duration-1000">
       {images.map((img, i) => (
-        <div 
-          key={i}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`}
-        >
+        <div key={i} className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`}>
           <SafeImage src={img} className="w-full h-full object-cover" />
         </div>
       ))}
       <div className="absolute inset-0 bg-gradient-to-t from-purple-900/60 via-purple-500/20 to-transparent mix-blend-multiply"></div>
-      <div className="absolute inset-0 z-10">
-        {children}
-      </div>
+      <div className="absolute inset-0 z-10">{children}</div>
     </div>
   );
 };
+
+const SectionHero = ({ image, title, subtitle }) => (
+  <div className="relative h-[170px] bg-slate-100 rounded-b-[30px] overflow-hidden shadow-md">
+    <SafeImage src={image} className="w-full h-full object-cover opacity-90" />
+    <div className="absolute inset-0 bg-gradient-to-t from-purple-900/80 via-transparent to-transparent"></div>
+    <div className="absolute bottom-0 left-0 w-full p-6 text-white">
+      <h2 className="text-2xl font-heading font-bold mb-1 drop-shadow-md">{title}</h2>
+      <p className="text-white/90 text-xs font-medium">{subtitle}</p>
+    </div>
+  </div>
+);
 
 const NavBar = ({ activeTab, setTab }) => {
   const tabs = [
@@ -759,10 +764,11 @@ const HomeScreen = ({ user, setTab }) => (
 
 const BookScreen = () => (
   <div className="pb-32 animate-in fade-in duration-700">
-    <div className="px-6 pt-12 pb-8 bg-white/95 backdrop-blur-sm border-b border-purple-50">
-      <h2 className="text-3xl font-heading font-bold text-slate-800">Services</h2>
-      <p className="text-slate-500 mt-2 text-sm">Holistic care for you & baby.</p>
-    </div>
+    <SectionHero 
+      image={APP_CONTENT.images.servicesHeader} 
+      title="Services" 
+      subtitle="Holistic care for you & baby."
+    />
     <div className="px-6 space-y-6 mt-6">
       {APP_CONTENT.services.map(s => (
         <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
@@ -802,10 +808,11 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
-      <div className="px-6 pt-12 pb-8 bg-white/95 backdrop-blur-sm border-b border-purple-50">
-        <h2 className="text-3xl font-heading font-bold text-slate-800">Resources</h2>
-        <p className="text-slate-500 mt-2 text-sm">Expert advice from the blog.</p>
-      </div>
+      <SectionHero 
+        image={APP_CONTENT.images.resourcesHeader} 
+        title="Resources" 
+        subtitle="Expert advice from the blog."
+      />
       <div className="px-6 space-y-6 mt-6">
         {posts && posts.length > 0 ? (
           posts.map((post) => (
@@ -837,7 +844,7 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
   );
 };
 
-const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
+const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser, setTab }) => {
   const fileInputRef = useRef(null);
   const isPremium = user?.userData?.tier === 'premium';
 
@@ -906,6 +913,31 @@ const ProfileScreen = ({ user, logout, triggerUpgrade, updateUser }) => {
           </div>
         </div>
 
+        {/* Premium Shortcuts */}
+        {isPremium && (
+          <div className="mb-6">
+            <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-3 px-1">Quick Track</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-pink-50 flex items-center gap-3 hover:bg-pink-50 transition-colors">
+                <div className="w-8 h-8 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center"><Timer size={16} /></div>
+                <span className="text-xs font-bold text-slate-700">Feeding</span>
+              </button>
+              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-indigo-50 flex items-center gap-3 hover:bg-indigo-50 transition-colors">
+                <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center"><MoonStar size={16} /></div>
+                <span className="text-xs font-bold text-slate-700">Sleep</span>
+              </button>
+              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-teal-50 flex items-center gap-3 hover:bg-teal-50 transition-colors">
+                <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-500 flex items-center justify-center"><Milk size={16} /></div>
+                <span className="text-xs font-bold text-slate-700">Pump</span>
+              </button>
+              <button onClick={() => setTab('track')} className="bg-white p-4 rounded-2xl shadow-sm border border-blue-50 flex items-center gap-3 hover:bg-blue-50 transition-colors">
+                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center"><Droplets size={16} /></div>
+                <span className="text-xs font-bold text-slate-700">Diaper</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="space-y-4">
           {!isPremium && (
              <button onClick={triggerUpgrade} className="w-full bg-gradient-to-r from-orange-100 to-amber-100 p-1 rounded-2xl group shadow-lg">
@@ -957,7 +989,7 @@ export default function App() {
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
         {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} />}
-        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} />}
+        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} />}
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
         {/* UPGRADE MODAL */}
