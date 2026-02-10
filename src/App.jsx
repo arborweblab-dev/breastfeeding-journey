@@ -26,7 +26,8 @@ const APP_CONTENT = {
   },
   settings: {
     accessCode: "LOTUS-VIP", 
-    wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=5", 
+    // Ensure _embed is present to get images
+    wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=10", 
   },
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
@@ -47,27 +48,31 @@ const APP_CONTENT = {
     servicesHeader: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", 
     resourcesHeader: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80",
   },
+  // Fallback posts if API connection fails
   wpPosts: [
     {
       id: 1,
       title: "5 Tips for a Better Latch",
       excerpt: "Struggling with latch? Here are the top techniques to try at home.",
       image: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=400&q=80",
-      link: "https://lactationlotus.com/blog"
+      link: "https://lactationlotus.com/blog",
+      locked: false
     },
     {
       id: 2,
       title: "Is My Baby Getting Enough?",
       excerpt: "Diaper counts and weight gain: What to look for in the first week.",
       image: "https://images.unsplash.com/photo-1522771753035-4a5035626b4d?auto=format&fit=crop&w=400&q=80",
-      link: "https://lactationlotus.com/blog"
+      link: "https://lactationlotus.com/blog",
+      locked: false
     },
     {
       id: 3,
       title: "Pumping 101",
       excerpt: "How to size your flanges and maximize your output.",
       image: "https://images.unsplash.com/photo-1629814498708-31637c358397?auto=format&fit=crop&w=400&q=80",
-      link: "https://lactationlotus.com/blog"
+      link: "https://lactationlotus.com/blog",
+      locked: true // Example of locked content
     }
   ],
   services: [
@@ -814,10 +819,26 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        setPosts(APP_CONTENT.wpPosts || []);
+        // Fetch posts from WordPress
+        const res = await fetch(APP_CONTENT.settings.wpApiUrl);
+        const data = await res.json();
+        
+        // Transform WP data to App data
+        const loadedPosts = data.map(post => ({
+          id: post.id,
+          title: post.title.rendered,
+          excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
+          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
+          link: post.link,
+          // Check ACF field 'content_tier' for premium status
+          locked: post.acf?.content_tier === 'premium' 
+        }));
+        
+        setPosts(loadedPosts);
       } catch (e) {
         console.error("WP Fetch Error", e);
-        setPosts([]);
+        // Fallback to static data if fetch fails
+        setPosts(APP_CONTENT.wpPosts);
       } finally {
         setLoading(false);
       }
@@ -842,7 +863,12 @@ const LibraryScreen = ({ user, triggerUpgrade }) => {
               <div className="flex-1">
                  <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2">{post.title}</h4>
                  <p className="text-xs text-slate-500 line-clamp-2 mb-2">{post.excerpt}</p>
-                 <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read Post <ArrowRight size={10} /></span>
+                 <div className="flex justify-between items-center">
+                   <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read Post <ArrowRight size={10} /></span>
+                   {post.locked && !isPremium && (
+                     <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
+                   )}
+                 </div>
               </div>
             </div>
           ))
