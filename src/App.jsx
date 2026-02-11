@@ -145,7 +145,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
-    // CLASSES (Updated Links)
+    // CLASSES
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -1194,22 +1194,22 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
 
       {/* Ask Dee Section */}
       <div className="px-6 mt-8">
-        <div className="relative bg-gradient-to-r from-pink-200/85 via-pink-100/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-pink-100/50">
+        <div className="relative bg-gradient-to-r from-teal-50 to-teal-50/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-teal-100/50">
           <div className="absolute inset-0">
              <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-20" />
-             <div className="absolute inset-0 bg-gradient-to-r from-pink-200/85 via-pink-100/50 to-transparent"></div>
+             <div className="absolute inset-0 bg-gradient-to-r from-teal-50/90 via-teal-50/60 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
             <div className="flex items-center gap-2 mb-2">
-              <MessageCircle size={18} className="text-pink-600" />
-              <h3 className="font-heading font-bold text-2xl text-pink-800">Ask Dee</h3>
+              <MessageCircle size={18} className="text-teal-600" />
+              <h3 className="font-heading font-bold text-2xl text-teal-800">Ask Dee</h3>
             </div>
-            <p className="text-sm text-pink-900 mb-6 leading-relaxed font-medium">
+            <p className="text-sm text-teal-900 mb-6 leading-relaxed font-medium">
               Have a quick question or need personalized advice? Reach out directly through the secure portal.
             </p>
             <div className="flex items-center gap-4">
-               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-pink-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-pink-50 transition-colors">Go to Secure Portal</button>
-               <MessageCircle className="text-pink-600 animate-pulse" size={24} />
+               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-teal-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-teal-50 transition-colors">Go to Secure Portal</button>
+               <MessageCircle className="text-teal-600 animate-pulse" size={24} />
             </div>
           </div>
         </div>
