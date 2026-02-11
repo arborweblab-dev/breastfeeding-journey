@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, Book, ArrowUp
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, ArrowUp
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -1034,7 +1034,7 @@ const BookScreen = () => {
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
                 </div>
               </div>
             ))}
@@ -1097,7 +1097,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
                  <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
                  <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
                    <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
@@ -1208,30 +1208,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         }
     }, 500);
     return () => clearTimeout(timer);
-  }, [progress, userData]); // Added userData to deps
-
-  // Handle journal entry: Since the hook isn't directly passed here, 
-  // we'll rely on the top level or recreate it locally for simplicity if hooks were removed
-  // Re-adding a simplified local journal fetch to prevent prop drilling complexity
-  const [entries, setEntries] = useState([]);
-  const [showJournal, setShowJournal] = useState(false);
-
-  useEffect(() => {
-    if(!user?.uid) return;
-    const q = query(collection(db, 'artifacts', appId, 'users', user.uid, 'journal'), orderBy('timestamp', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setEntries(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    }, (err) => console.log("Journal sync error:", err));
-    return () => unsubscribe();
-  }, [user]);
-
-  const addEntry = async (text) => {
-    if (!user?.uid) return;
-    await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'journal'), {
-      timestamp: new Date().toISOString(),
-      text
-    });
-  };
+  }, [progress, userData]);
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1285,7 +1262,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   };
 
   // Safety check for rendering
-  if (!user || !userData) return null; // Prevents crash if data is momentarily missing
+  if (!user || !userData) return null; 
 
   return (
     <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
@@ -1337,24 +1314,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           <p className="text-center text-xs text-slate-400 mt-2 italic">"Set your personal breastfeeding duration goal."</p>
         </div>
 
-        {/* Journal Section */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="font-bold text-slate-700 text-sm">My Journal</h3>
-            <button onClick={() => setShowJournal(true)} className="text-xs font-bold text-purple-600 flex items-center gap-1 hover:bg-purple-50 px-2 py-1 rounded-lg transition-colors"><PenTool size={12}/> Write Entry</button>
-          </div>
-          {entries.length === 0 ? <p className="text-xs text-slate-400 italic">No entries yet. Start writing about your journey.</p> : (
-            <div className="space-y-3">
-              {entries.slice(0, 3).map(entry => (
-                <div key={entry.id || Math.random()} className="border-l-2 border-purple-200 pl-3">
-                  <p className="text-xs text-slate-600 line-clamp-2">{entry.text}</p>
-                  <p className="text-[10px] text-slate-400 mt-1">{new Date(entry.timestamp).toLocaleDateString()}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* Summary Report */}
         {logs.length > 0 && (
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
@@ -1397,9 +1356,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
-
-      <JournalModal isOpen={showJournal} onClose={() => setShowJournal(false)} addEntry={addEntry} />
-      <BackToTop />
     </div>
   );
 };
