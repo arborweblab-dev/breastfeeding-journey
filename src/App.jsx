@@ -47,7 +47,7 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
-    trackerHeader: "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800", 
+    trackerHeader: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80", // Darker image for tracker header
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
     servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-lactation-services-image-1.png", 
     resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/jonathan-borba-4ZnH2TqDnqQ-unsplash-scaled.jpg",
@@ -136,7 +136,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
-    // CLASSES
+    // CLASSES (Updated Links)
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -253,7 +253,6 @@ const useAuth = () => {
         setUser(currentUser);
         if (currentUser) {
           const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
-          
           try {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
@@ -284,7 +283,7 @@ const useAuth = () => {
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
-    }, (err) => console.log("Profile sync error (non-fatal):", err));
+    }, (err) => console.log("Sync error:", err));
     return () => unsubscribe();
   }, [user]);
 
@@ -884,16 +883,18 @@ const TrackerScreen = ({ user }) => {
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SafeImage src={APP_CONTENT.images.trackerBg} className="w-full h-full object-cover opacity-20" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/80 to-pink-50/90 top-[120px]"></div>
+        <SectionHero 
+          image={APP_CONTENT.images.trackerHeader} 
+          title="Trackers" 
+          subtitle="Feeding, sleep & diapers"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 to-pink-50/90 top-[120px]"></div>
       </div>
 
-      <div className="relative z-10">
-        <div className="px-6 pt-12 pb-6">
-          <h2 className="text-3xl font-heading font-bold text-slate-800">Tracker</h2>
-          <p className="text-slate-600 text-sm mt-1">Feeding, sleep & diapers</p>
+      <div className="relative z-10 pt-48">
+        <div className="px-6 pb-4">
+            <h2 className="text-3xl font-heading font-bold text-slate-800">Activity Log</h2>
         </div>
-
         <div className="px-6 space-y-6">
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-xl border border-white/50 relative overflow-hidden">
             <div className="flex items-center justify-center gap-2 mb-4 text-purple-600 font-bold uppercase tracking-wider text-xs">
@@ -1001,13 +1002,14 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
         <h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3>
       </div>
       <div className="space-y-4">
+        <TipsCarousel />
         <div onClick={() => setTab('learn')} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all">
           <div className="relative z-10">
              <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Latest Post</div>
              <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
              <p className="text-slate-600 text-sm">Read the full guide.</p>
           </div>
-          <SafeImage src="https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=300&q=80" className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
+          <SafeImage src={APP_CONTENT.images.latestPostThumb} className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
         </div>
         <div onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center">
            <div>
@@ -1030,7 +1032,7 @@ const BookScreen = () => {
       <SectionHero 
         image={APP_CONTENT.images.servicesHeader} 
         title="Services" 
-        subtitle="Holistic care for you & baby."
+        subtitle="Compassionate Breastfeeding Care for you & baby."
       />
       <div className="px-6 space-y-6 mt-6">
         <div>
@@ -1124,7 +1126,7 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
       
       {/* Upcoming Classes Section */}
       <div className="px-6 mt-8">
-         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Upcoming Classes</h3>
+         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
               <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
@@ -1136,6 +1138,48 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
               </div>
             ))}
          </div>
+      </div>
+      
+      {/* Educational Blogs - Moved Up */}
+      <div className="px-6 mt-8">
+        <div className="flex justify-between items-end mb-2">
+            <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
+            <div className="flex gap-2 text-xs font-bold text-purple-600">
+                <button onClick={() => setFilter('all')} className={filter === 'all' ? 'underline' : 'opacity-50'}>All</button>
+                <button onClick={() => setFilter('basic')} className={filter === 'basic' ? 'underline' : 'opacity-50'}>Free</button>
+                <button onClick={() => setFilter('premium')} className={filter === 'premium' ? 'underline' : 'opacity-50'}>Prem</button>
+            </div>
+        </div>
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
+            {filteredPosts.map((post) => (
+            <div key={post.id} className="min-w-[280px] bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex flex-col gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
+                <div className="w-full h-32 rounded-2xl overflow-hidden shrink-0">
+                <SafeImage src={post.image} className="w-full h-full object-cover" />
+                </div>
+                <div className="flex-1" onClick={() => {
+                if (post.locked && !isPremium) triggerUpgrade();
+                else setViewingPost(post);
+                }}>
+                <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2 line-clamp-2">{post.title}</h4>
+                <div className="flex justify-between items-center mt-2">
+                    <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
+                    {post.locked && !isPremium && (
+                    <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
+                    )}
+                </div>
+                </div>
+                <button 
+                onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSavedPost(post.id);
+                }}
+                className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
+                >
+                <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
+                </button>
+            </div>
+            ))}
+        </div>
       </div>
 
       {/* Ask Dee Section */}
@@ -1161,68 +1205,22 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
         </div>
       </div>
       
-      {/* FAQ Section */}
       <div className="px-6 mt-8">
+         <div onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="relative h-24 rounded-2xl overflow-hidden shadow-md cursor-pointer group bg-gradient-to-r from-teal-400 to-emerald-400">
+            <SafeImage src={APP_CONTENT.images.facebookBg} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-40 mix-blend-overlay" />
+            <div className="absolute inset-0 flex items-center justify-center gap-3">
+               <Facebook className="text-white fill-white" />
+               <span className="text-white font-bold text-sm tracking-wide">Join Breastfeeding Support Group</span>
+            </div>
+         </div>
+      </div>
+      
+      {/* FAQ Section - Moved to Bottom */}
+      <div className="px-6 mt-12 mb-8">
         <div className="flex items-center gap-2 mb-4"><HelpCircle size={18} className="text-teal-600" /><h3 className="font-heading font-bold text-lg text-slate-800">Frequently Asked Questions</h3></div>
         <FAQAccordion />
       </div>
 
-      <div className="px-6 mt-8">
-         <button onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-md hover:bg-blue-700 flex items-center justify-center gap-2 mb-6"><Facebook size={16}/> Join Facebook Support Group</button>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="px-6 mt-2 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-        {['all', 'basic', 'premium'].map(f => (
-          <button 
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${filter === f ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-500 border border-slate-100'}`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      <div className="px-6 space-y-6 mt-4">
-        {filteredPosts.map((post) => (
-          <div key={post.id} className="bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0">
-              <SafeImage src={post.image} className="w-full h-full object-cover" />
-            </div>
-            <div className="flex-1" onClick={() => {
-              if (post.locked && !isPremium) triggerUpgrade();
-              else setViewingPost(post);
-            }}>
-               <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2">{post.title}</h4>
-               <div className="flex justify-between items-center mt-2">
-                 <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
-                 {post.locked && !isPremium && (
-                   <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
-                 )}
-               </div>
-            </div>
-            {/* Heart Button */}
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleSavedPost(post.id);
-              }}
-              className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
-            >
-              <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
-            </button>
-          </div>
-        ))}
-        {!isPremium && (
-          <div className="mt-8 bg-gradient-to-br from-purple-500 to-pink-500 p-8 rounded-3xl text-center relative overflow-hidden shadow-2xl shadow-purple-200">
-            <Zap className="w-10 h-10 mx-auto mb-4 text-white animate-pulse" fill="currentColor" />
-            <h3 className="font-heading font-bold text-2xl text-white mb-2">Join the Inner Circle</h3>
-            <p className="text-white/90 text-sm font-medium mb-8">Unlock exclusive video classes and downloadable guides.</p>
-            <button onClick={triggerUpgrade} className="w-full bg-white text-purple-600 font-bold py-4 rounded-xl uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Upgrade to Unlock</button>
-          </div>
-        )}
-      </div>
     </div>
   );
 };
@@ -1231,17 +1229,24 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   const fileInputRef = useRef(null);
   const isPremium = userData?.tier === 'premium';
   
-  // Need to fetch full post objects for saved items
+  // Local state for smooth slider
+  const [progress, setProgress] = useState(userData?.journeyProgress || 0);
+
+  // Debounced save for slider
+  useEffect(() => {
+    const timer = setTimeout(() => {
+        if (progress !== userData?.journeyProgress) {
+            updateUser({ journeyProgress: progress });
+        }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [progress]);
+
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
   useEffect(() => {
-    // In a real app we'd fetch these by ID, here we filter from existing context or re-fetch
-    // For simplicity in this demo structure, we'll re-fetch just to show them
     const loadSaved = async () => {
-       if (savedPosts.length === 0) {
-         setFullSavedPosts([]);
-         return;
-       }
+       if (savedPosts.length === 0) { setFullSavedPosts([]); return; }
        try {
          const res = await fetch(APP_CONTENT.settings.wpApiUrl);
          const data = await res.json();
@@ -1257,7 +1262,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     loadSaved();
   }, [savedPosts]);
 
-  // Calculate Summary
   const summary = useMemo(() => {
     const last30 = logs.filter(l => new Date(l.timestamp) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
     return {
@@ -1278,10 +1282,8 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
   const handleProgressUpdate = (val) => {
     // Optimistic update for UI smoothness
-    const newData = { ...userData, journeyProgress: val };
-    // This requires passing setUserData from parent or just relying on fast firestore update
-    // For now, standard update
-    updateUser({ journeyProgress: val });
+    setProgress(Number(val));
+    // The useEffect above will handle the DB update
   };
 
   const backgrounds = {
@@ -1295,30 +1297,18 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   return (
     <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
       <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
-        <div className="absolute top-6 left-6">
-           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
-        </div>
+        <div className="absolute top-6 left-6"><img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" /></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
            <div className="relative w-24 h-24 mb-3">
               <div className="w-full h-full rounded-full p-1 bg-white/30 backdrop-blur shadow-2xl overflow-hidden">
-                 {userData?.avatar ? (
-                   <img src={userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
-                 ) : (
-                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-3xl font-heading font-bold text-purple-400">
-                     {user?.displayName?.[0]}
-                   </div>
-                 )}
+                 {userData?.avatar ? (<img src={userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />) : (<div className="w-full h-full rounded-full bg-white flex items-center justify-center text-3xl font-heading font-bold text-purple-400">{user?.displayName?.[0]}</div>)}
               </div>
-              <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-lg text-slate-600 hover:text-purple-600">
-                <Camera size={14} />
-              </button>
+              <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-lg text-slate-600 hover:text-purple-600"><Camera size={14} /></button>
               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
            </div>
            <h2 className="text-2xl font-heading font-bold">{user?.displayName}</h2>
            <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
-           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">
-             {isPremium ? 'Premium Member' : 'Free Account'}
-           </span>
+           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium Member' : 'Free Account'}</span>
         </div>
       </SlideshowHeader>
 
@@ -1327,12 +1317,12 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
           <div className="flex justify-between items-end mb-2">
             <h3 className="font-bold text-slate-700 text-sm">My Breastfeeding Goal</h3>
-            <span className="text-xs font-bold text-purple-600">{userData?.journeyProgress || 0} Months</span>
+            <span className="text-xs font-bold text-purple-600">{progress} Months</span>
           </div>
           <input 
             type="range" 
             min="0" max="24" 
-            value={userData?.journeyProgress || 0} 
+            value={progress} 
             onChange={(e) => handleProgressUpdate(e.target.value)}
             className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500"
           />
@@ -1344,18 +1334,9 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
             <h3 className="font-bold text-slate-700 text-sm mb-4">Last 30 Days</h3>
             <div className="grid grid-cols-3 gap-4 text-center">
-              <div>
-                <p className="text-xl font-bold text-slate-800">{summary.feeds}</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Feeds</p>
-              </div>
-              <div className="border-x border-slate-100">
-                <p className="text-xl font-bold text-slate-800">{summary.sleep}h</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Sleep</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold text-slate-800">{summary.diapers}</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Diapers</p>
-              </div>
+              <div><p className="text-xl font-bold text-slate-800">{summary.feeds}</p><p className="text-[10px] uppercase tracking-wider text-slate-400">Feeds</p></div>
+              <div className="border-x border-slate-100"><p className="text-xl font-bold text-slate-800">{summary.sleep}h</p><p className="text-[10px] uppercase tracking-wider text-slate-400">Sleep</p></div>
+              <div><p className="text-xl font-bold text-slate-800">{summary.diapers}</p><p className="text-[10px] uppercase tracking-wider text-slate-400">Diapers</p></div>
             </div>
           </div>
         )}
@@ -1368,10 +1349,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
               {fullSavedPosts.map(post => (
                 <div key={post.id} onClick={() => setViewingPost(post)} className="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3 cursor-pointer hover:bg-slate-50">
                   <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0"><img src={post.image} className="w-full h-full object-cover" /></div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-slate-700 text-sm truncate">{post.title}</h4>
-                    <span className="text-[10px] text-purple-500 font-bold uppercase">Read Now</span>
-                  </div>
+                  <div className="flex-1 min-w-0"><h4 className="font-bold text-slate-700 text-sm truncate">{post.title}</h4><span className="text-[10px] text-purple-500 font-bold uppercase">Read Now</span></div>
                 </div>
               ))}
             </div>
@@ -1379,28 +1357,21 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         )}
 
         {/* External Link */}
-        <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-[#5b21b6] text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#4c1d95] transition-colors">
-          Visit Website <ExternalLink size={14} />
-        </button>
+        <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-[#5b21b6] text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#4c1d95] transition-colors">Visit Website <ExternalLink size={14} /></button>
 
         {/* Theme Picker */}
         <div className="bg-white/60 backdrop-blur rounded-2xl p-4 border border-slate-100 shadow-sm">
-          <div className="flex items-center gap-2 mb-3 text-slate-600 font-bold text-xs uppercase tracking-wide">
-            <Palette size={14} /> My Theme
-          </div>
+          <div className="flex items-center gap-2 mb-3 text-slate-600 font-bold text-xs uppercase tracking-wide"><Palette size={14} /> My Theme</div>
           <div className="flex gap-3 justify-between">
             {Object.keys(backgrounds).map((bgKey) => (
-              <button 
-                key={bgKey}
-                onClick={() => updateUser({ bgTheme: bgKey })}
-                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
-              />
+              <button key={bgKey} onClick={() => updateUser({ bgTheme: bgKey })} className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`} />
             ))}
           </div>
         </div>
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
+      <BackToTop />
     </div>
   );
 };
