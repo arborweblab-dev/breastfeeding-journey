@@ -31,12 +31,11 @@ const APP_CONTENT = {
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
-    // SPECIFIC PAGES
-    consultsPage: "https://lactationlotus.com/lactation-consultations/",
-    classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
-    securePortal: "https://lotuslactation.intakeq.com/portal"
+    securePortal: "https://lotuslactation.intakeq.com/portal",
+    consultsPage: "https://lactationlotus.com/lactation-consultations/",
+    classesPage: "https://lactationlotus.com/breastfeeding-classes/"
   },
   images: {
     slideshow: [
@@ -47,9 +46,10 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
+    trackerHeader: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800", // Pink Lotus
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
     servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-lactation-services-image-1.png", 
-    resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2025/09/DSC_2242-scaled.jpg",
+    resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/jonathan-borba-4ZnH2TqDnqQ-unsplash-scaled.jpg",
     askDeeHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Dee-Miller-IBCLC-image-1.png",
   },
   wpPosts: [], 
@@ -113,7 +113,7 @@ const APP_CONTENT = {
       title: "Virtual Follow-Up Visit",
       price: "Book Now",
       desc: "Check-in on your progress.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-8.png", // UPDATED: Unique image
+      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-jonathanborba-3279208-scaled.jpg",
       link: "https://lactationlotus.com/virtual-follow-up-consultation/",
       type: "consult"
     },
@@ -130,37 +130,37 @@ const APP_CONTENT = {
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
-      price: "Register",
-      desc: "Virtual Private Class. Prepare for the big day.",
+      price: "Private/Virtual",
+      desc: "Private virtual session with Dee. Schedule at your convenience.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-4.png",
-      link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/",
+      link: "https://lotuslactation.intakeq.com/portal",
       type: "class"
     },
     {
       id: "class-prenatal",
       title: "Class: Virtual Prenatal Breastfeeding",
-      price: "Register",
-      desc: "Learn the fundamentals before baby arrives.",
+      price: "Private/Virtual",
+      desc: "Private virtual session with Dee. Schedule at your convenience.",
       img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-william-fortunato-6392810-scaled.jpg",
-      link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
+      link: "https://lotuslactation.intakeq.com/portal",
       type: "class"
     },
     {
       id: "class-newborn",
       title: "Class: Newborn & Postpartum Care",
-      price: "Register",
-      desc: "What to expect in the 4th trimester.",
+      price: "Private/Virtual",
+      desc: "Private virtual session with Dee. Schedule at your convenience.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491340-scaled.jpg",
-      link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
+      link: "https://lotuslactation.intakeq.com/portal",
       type: "class"
     },
     {
       id: "class-work",
       title: "Class: Back-To-Work Planning",
-      price: "Register",
-      desc: "Pumping, storing, and maintaining supply.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", // UPDATED: Unique image
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
+      price: "Private/Virtual",
+      desc: "Private virtual session with Dee. Schedule at your convenience.",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
+      link: "https://lotuslactation.intakeq.com/portal",
       type: "class"
     }
   ],
@@ -244,13 +244,7 @@ const useAuth = () => {
             if (snap.exists()) {
               setUserData(snap.data());
             } else {
-              const defaultData = { 
-                tier: 'free', 
-                bgTheme: 'default', 
-                name: currentUser.displayName || 'Mama',
-                savedPosts: [],
-                journeyProgress: 0
-              };
+              const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama' };
               await setDoc(userRef, defaultData);
               setUserData(defaultData);
             }
@@ -270,12 +264,14 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
+  // Separate effect for real-time profile updates (prevents blocking)
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
     }, (err) => console.log("Profile sync error (non-fatal):", err));
+    
     return () => unsubscribe();
   }, [user]);
 
@@ -800,14 +796,17 @@ const TrackerScreen = ({ user }) => {
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SafeImage src={APP_CONTENT.images.trackerBg} className="w-full h-full object-cover opacity-20" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/80 to-pink-50/90"></div>
+        <SectionHero 
+          image={APP_CONTENT.images.trackerHeader} 
+          title="Tracker" 
+          subtitle="Feeding, sleep & diapers"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/0 via-white/80 to-pink-50/90 top-[170px]"></div>
       </div>
 
       <div className="relative z-10">
-        <div className="px-6 pt-12 pb-6">
-          <h2 className="text-3xl font-heading font-bold text-slate-800">Tracker</h2>
-          <p className="text-slate-600 text-sm mt-1">Feeding, sleep & diapers</p>
+        <div className="px-6 pt-6 pb-6">
+          {/* Spacer for header */}
         </div>
 
         <div className="px-6 space-y-6">
@@ -980,7 +979,7 @@ const BookScreen = () => {
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Register <ExternalLink size={14} /></button>
+                  <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
                 </div>
               </div>
             ))}
@@ -1065,7 +1064,7 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Upcoming Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
                  <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
                  <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
                    <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
