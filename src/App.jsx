@@ -145,7 +145,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
-    // CLASSES
+    // CLASSES (Updated Links)
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -893,14 +893,17 @@ const TrackerScreen = ({ user }) => {
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SafeImage src={APP_CONTENT.images.trackerHeader} className="w-full h-[200px] object-cover opacity-90" />
-        <div className="absolute top-4 left-6 z-20 text-white font-heading font-bold text-2xl drop-shadow-md">Trackers</div>
+        <SectionHero 
+          image={APP_CONTENT.images.trackerHeader} 
+          title="Trackers" 
+          subtitle="Feeding, sleep & diapers" 
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 to-pink-50/90 top-[120px]"></div>
       </div>
 
       <div className="relative z-10 pt-48">
         <div className="px-6 pb-4">
-            <h2 className="text-3xl font-heading font-bold text-slate-800">Activity Log</h2>
+            <h2 className="text-xl font-heading font-bold text-slate-800">Activity Log</h2>
         </div>
         <div className="px-6 space-y-6">
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-xl border border-white/50 relative overflow-hidden">
@@ -1073,7 +1076,7 @@ const BookScreen = () => {
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
+                  <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
                 </div>
               </div>
             ))}
@@ -1191,22 +1194,22 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
 
       {/* Ask Dee Section */}
       <div className="px-6 mt-8">
-        <div className="relative bg-gradient-to-r from-teal-50 to-teal-50/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-teal-100/50">
+        <div className="relative bg-gradient-to-r from-pink-200/85 via-pink-100/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-pink-100/50">
           <div className="absolute inset-0">
              <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-20" />
-             <div className="absolute inset-0 bg-gradient-to-r from-teal-50/90 via-teal-50/60 to-transparent"></div>
+             <div className="absolute inset-0 bg-gradient-to-r from-pink-200/85 via-pink-100/50 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
             <div className="flex items-center gap-2 mb-2">
-              <MessageCircle size={18} className="text-teal-600" />
-              <h3 className="font-heading font-bold text-2xl text-teal-800">Ask Dee</h3>
+              <MessageCircle size={18} className="text-pink-600" />
+              <h3 className="font-heading font-bold text-2xl text-pink-800">Ask Dee</h3>
             </div>
-            <p className="text-sm text-teal-900 mb-6 leading-relaxed font-medium">
+            <p className="text-sm text-pink-900 mb-6 leading-relaxed font-medium">
               Have a quick question or need personalized advice? Reach out directly through the secure portal.
             </p>
             <div className="flex items-center gap-4">
-               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-teal-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-teal-50 transition-colors">Go to Secure Portal</button>
-               <MessageCircle className="text-teal-600 animate-pulse" size={24} />
+               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-pink-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-pink-50 transition-colors">Go to Secure Portal</button>
+               <MessageCircle className="text-pink-600 animate-pulse" size={24} />
             </div>
           </div>
         </div>
@@ -1248,10 +1251,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     }, 500);
     return () => clearTimeout(timer);
   }, [progress]);
-
-  // Handle journal entry
-  const { entries, addEntry } = useJournalData(user?.uid);
-  const [showJournal, setShowJournal] = useState(false);
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1319,7 +1318,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
            </div>
            <h2 className="text-2xl font-heading font-bold">{user?.displayName}</h2>
            <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
-           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium Member' : 'Free Account'}</span>
+           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium User' : 'Free Account'}</span>
         </div>
       </SlideshowHeader>
 
