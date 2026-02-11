@@ -145,7 +145,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
-    // CLASSES (Updated Links)
+    // CLASSES
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -893,11 +893,8 @@ const TrackerScreen = ({ user }) => {
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SectionHero 
-          image={APP_CONTENT.images.trackerHeader} 
-          title="Trackers" 
-          subtitle="Feeding, sleep & diapers"
-        />
+        <SafeImage src={APP_CONTENT.images.trackerHeader} className="w-full h-[200px] object-cover opacity-90" />
+        <div className="absolute top-4 left-6 z-20 text-white font-heading font-bold text-2xl drop-shadow-md">Trackers</div>
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 to-pink-50/90 top-[120px]"></div>
       </div>
 
@@ -1239,6 +1236,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   const fileInputRef = useRef(null);
   const isPremium = userData?.tier === 'premium';
   
+  // Local state for smooth slider
   const [progress, setProgress] = useState(userData?.journeyProgress || 0);
 
   // Debounced save for slider
@@ -1286,17 +1284,17 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    // In a real app, upload to storage and get URL. 
-    // For demo, we can just use the local file URL if needed or skip.
-    // Since "it doesn't actually load into the app" issue mentioned, we will simplify:
-    // Just use initials if no avatar is set, or if set, use it. 
-    // Here we will just use initials as a robust fallback.
-    // To properly fix image upload, we'd need Firebase Storage. 
-    // For now, let's stick to initials for stability as requested.
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => updateUser({ avatar: reader.result });
+      reader.readAsDataURL(file);
+    }
   };
 
   const handleProgressUpdate = (val) => {
+    // Optimistic update for UI smoothness
     setProgress(Number(val));
+    // The useEffect above will handle the DB update
   };
 
   const backgrounds = {
@@ -1314,11 +1312,10 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
            <div className="relative w-24 h-24 mb-3">
               <div className="w-full h-full rounded-full p-1 bg-white/30 backdrop-blur shadow-2xl overflow-hidden">
-                 {/* Using initials fallback primarily as requested for stability */}
-                 <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl font-heading font-bold text-purple-400">
-                    {user?.displayName ? user.displayName.charAt(0).toUpperCase() : "M"}
-                 </div>
+                 {userData?.avatar ? (<img src={userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />) : (<div className="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl font-heading font-bold text-purple-400">{user?.displayName ? user.displayName.charAt(0).toUpperCase() : "M"}</div>)}
               </div>
+              <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-lg text-slate-600 hover:text-purple-600"><Camera size={14} /></button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
            </div>
            <h2 className="text-2xl font-heading font-bold">{user?.displayName}</h2>
            <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
