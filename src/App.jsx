@@ -31,6 +31,7 @@ const APP_CONTENT = {
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
+    // SPECIFIC PAGES
     consultsPage: "https://lactationlotus.com/lactation-consultations/",
     classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
@@ -112,7 +113,7 @@ const APP_CONTENT = {
       title: "Virtual Follow-Up Visit",
       price: "Book Now",
       desc: "Check-in on your progress.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-jonathanborba-3279208-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-8.png", // UPDATED: Unique image
       link: "https://lactationlotus.com/virtual-follow-up-consultation/",
       type: "consult"
     },
@@ -140,7 +141,7 @@ const APP_CONTENT = {
       title: "Class: Virtual Prenatal Breastfeeding",
       price: "Register",
       desc: "Learn the fundamentals before baby arrives.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-william-fortunato-6392810-scaled.jpg", // New image
+      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-william-fortunato-6392810-scaled.jpg",
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
       type: "class"
     },
@@ -149,7 +150,7 @@ const APP_CONTENT = {
       title: "Class: Newborn & Postpartum Care",
       price: "Register",
       desc: "What to expect in the 4th trimester.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491340-scaled.jpg", // New image
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491340-scaled.jpg",
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
       type: "class"
     },
@@ -158,7 +159,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Register",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-helenalopes-7943124-scaled.jpg", // Recycled but fitting if needed, or use a distinct pump image
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", // UPDATED: Unique image
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
       type: "class"
     }
@@ -472,9 +473,15 @@ const PostModal = ({ post, onClose }) => {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
-        {/* Prose Styling for WP Content */}
+        {/* Enhanced Prose Styling for Blog Content */}
         <div 
-          className="prose prose-purple prose-sm max-w-none text-slate-600 prose-img:rounded-3xl prose-img:shadow-md prose-headings:font-heading prose-headings:text-slate-800 prose-headings:mb-2 prose-p:mb-4 prose-p:leading-relaxed prose-a:text-purple-600 prose-a:font-bold"
+          className="prose prose-lg prose-purple max-w-none text-slate-600 
+          prose-headings:font-heading prose-headings:text-purple-800 prose-headings:font-bold
+          prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl
+          prose-p:leading-relaxed prose-p:mb-6
+          prose-img:rounded-3xl prose-img:shadow-lg prose-img:my-8 prose-img:w-full prose-img:object-cover
+          prose-a:text-purple-600 prose-a:font-bold prose-a:no-underline hover:prose-a:underline
+          prose-li:marker:text-purple-400"
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
         
