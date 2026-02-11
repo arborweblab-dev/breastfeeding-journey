@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, ArrowUp
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, Book, ArrowUp
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -46,6 +46,7 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/28662788/pexels-photo-28662788.jpeg?auto=compress&cs=tinysrgb&w=800",
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
+    trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
     trackerHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-jon-li-1235669-2676166-scaled.jpg", 
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
     servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-lactation-services-image-1.png", 
@@ -1240,7 +1241,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         }
     }, 1000);
     return () => clearTimeout(timer);
-  }, [progress]);
+  }, [progress, userData]); // Added userData to deps
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1281,6 +1282,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   };
 
   const handleProgressUpdate = (val) => {
+    // Optimistic update for UI smoothness
     setProgress(Number(val));
   };
 
@@ -1387,6 +1389,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
+
       <BackToTop />
     </div>
   );
