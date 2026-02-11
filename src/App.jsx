@@ -1034,7 +1034,7 @@ const BookScreen = () => {
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
+                  <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
                 </div>
               </div>
             ))}
@@ -1097,7 +1097,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
                  <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
                  <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
                    <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
@@ -1195,6 +1195,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
 
 const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
+  // Safely check tier, defaulting to free if undefined
   const isPremium = userData?.tier === 'premium';
   
   // Local state for smooth slider
@@ -1261,7 +1262,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
 
-  // Safety check for rendering
+  // Safety check for rendering to prevent white screen
   if (!user || !userData) return null; 
 
   return (
@@ -1356,6 +1357,8 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
+
+      <BackToTop />
     </div>
   );
 };
