@@ -48,7 +48,7 @@ const APP_CONTENT = {
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
     servicesHeader: "https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=800&q=80", 
-    resourcesHeader: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80",
+    resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2025/09/DSC_2242-scaled.jpg",
   },
   wpPosts: [], // Will be populated by API
   services: [
@@ -439,7 +439,7 @@ const BookingModal = ({ isOpen, onClose }) => {
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
           <X size={24} />
         </button>
-        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 text-center">Quick Booking</h3>
+        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 text-center">Start Your Journey</h3>
         
         <div className="space-y-3">
           <button 
@@ -463,7 +463,7 @@ const BookingModal = ({ isOpen, onClose }) => {
              <div className="flex items-center gap-3">
                <div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div>
                <div className="text-left">
-                 <span className="block font-bold text-sm">Classes</span>
+                 <span className="block font-bold text-sm">Virtual Classes</span>
                  <span className="text-[10px] opacity-90">Prenatal & Postpartum</span>
                </div>
              </div>
@@ -870,36 +870,66 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
   </div>
 );
 
-const BookScreen = () => (
-  <div className="pb-32 animate-in fade-in duration-700">
-    <SectionHero 
-      image={APP_CONTENT.images.servicesHeader} 
-      title="Services" 
-      subtitle="Holistic care for you & baby."
-    />
-    <div className="px-6 space-y-6 mt-6">
-      {APP_CONTENT.services.map(s => (
-        <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
-          <div className="h-40 relative overflow-hidden">
-            <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-            <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
-          </div>
-          <div className="p-6">
-            <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
-            <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-            <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">View Details <ExternalLink size={14} /></button>
+const BookScreen = () => {
+  const consults = APP_CONTENT.services.filter(s => s.type === 'consult');
+  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
+
+  return (
+    <div className="pb-32 animate-in fade-in duration-700">
+      <SectionHero 
+        image={APP_CONTENT.images.servicesHeader} 
+        title="Services" 
+        subtitle="Holistic care for you & baby."
+      />
+      <div className="px-6 space-y-6 mt-6">
+        <div>
+          <h3 className="font-bold text-slate-500 uppercase tracking-wide text-sm mb-4">Consultations</h3>
+          <div className="space-y-4">
+            {consults.map(s => (
+              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
+                <div className="h-40 relative overflow-hidden">
+                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">View Details <ExternalLink size={14} /></button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      ))}
+
+        <div>
+          <h3 className="font-bold text-slate-500 uppercase tracking-wide text-sm mb-4 pt-4 border-t border-slate-100">Virtual Classes</h3>
+          <div className="space-y-4">
+            {classes.map(s => (
+              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
+                <div className="h-40 relative overflow-hidden">
+                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Register <ExternalLink size={14} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
   const isPremium = user?.userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, basic, premium
+  const [filter, setFilter] = useState('all');
+  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -941,8 +971,24 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
         subtitle="Expert advice from the blog."
       />
       
+      {/* Upcoming Classes Section */}
+      <div className="px-6 mt-6">
+         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Upcoming Classes</h3>
+         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
+            {classes.map(c => (
+              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+                 <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
+                 <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
+                   <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
+                   <h4 className="text-white font-bold text-xs leading-tight">{c.title.replace('Class: ', '')}</h4>
+                 </div>
+              </div>
+            ))}
+         </div>
+      </div>
+      
       {/* Filter Tabs */}
-      <div className="px-6 mt-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="px-6 mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
         {['all', 'basic', 'premium'].map(f => (
           <button 
             key={f}
@@ -976,14 +1022,22 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
             <button 
               onClick={(e) => {
                 e.stopPropagation();
-                toggleSavedPost(post);
+                toggleSavedPost(post.id);
               }}
-              className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.some(p => p.id === post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
+              className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
             >
-              <Heart size={16} fill={savedPosts.some(p => p.id === post.id) ? "currentColor" : "none"} />
+              <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
             </button>
           </div>
         ))}
+        {!isPremium && (
+          <div className="mt-8 bg-gradient-to-br from-purple-500 to-pink-500 p-8 rounded-3xl text-center relative overflow-hidden shadow-2xl shadow-purple-200">
+            <Zap className="w-10 h-10 mx-auto mb-4 text-white animate-pulse" fill="currentColor" />
+            <h3 className="font-heading font-bold text-2xl text-white mb-2">Join the Inner Circle</h3>
+            <p className="text-white/90 text-sm font-medium mb-8">Unlock exclusive video classes and downloadable guides.</p>
+            <button onClick={triggerUpgrade} className="w-full bg-white text-purple-600 font-bold py-4 rounded-xl uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Upgrade to Unlock</button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -992,6 +1046,32 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
 const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
   const isPremium = userData?.tier === 'premium';
+  
+  // Need to fetch full post objects for saved items
+  const [fullSavedPosts, setFullSavedPosts] = useState([]);
+  
+  useEffect(() => {
+    // In a real app we'd fetch these by ID, here we filter from existing context or re-fetch
+    // For simplicity in this demo structure, we'll re-fetch just to show them
+    const loadSaved = async () => {
+       if (savedPosts.length === 0) {
+         setFullSavedPosts([]);
+         return;
+       }
+       try {
+         const res = await fetch(APP_CONTENT.settings.wpApiUrl);
+         const data = await res.json();
+         const allPosts = data.map(post => ({
+          id: post.id,
+          title: post.title.rendered,
+          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
+          content: post.content.rendered
+         }));
+         setFullSavedPosts(allPosts.filter(p => savedPosts.includes(p.id)));
+       } catch (e) { console.error(e); }
+    };
+    loadSaved();
+  }, [savedPosts]);
 
   // Calculate Summary
   const summary = useMemo(() => {
@@ -1093,11 +1173,11 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         )}
 
         {/* Saved Posts */}
-        {savedPosts.length > 0 && (
+        {fullSavedPosts.length > 0 && (
           <div>
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
             <div className="space-y-3">
-              {savedPosts.map(post => (
+              {fullSavedPosts.map(post => (
                 <div key={post.id} onClick={() => setViewingPost(post)} className="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3 cursor-pointer hover:bg-slate-50">
                   <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0"><img src={post.image} className="w-full h-full object-cover" /></div>
                   <div className="flex-1 min-w-0">
@@ -1151,8 +1231,6 @@ export default function App() {
   // Filter saved posts for Profile
   const savedPosts = useMemo(() => {
     if (!userData?.savedPosts) return [];
-    // Ideally fetch these, but for now we filter from loaded content if available, 
-    // or just store full objects. Storing full objects in profile is easier for this scale.
     return userData.savedPosts; 
   }, [userData]);
 
@@ -1179,7 +1257,7 @@ export default function App() {
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
-        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={userData?.savedPosts || []} />}
+        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
         {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
         
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
