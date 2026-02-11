@@ -46,7 +46,6 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/28662788/pexels-photo-28662788.jpeg?auto=compress&cs=tinysrgb&w=800",
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
-    trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
     trackerHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-jon-li-1235669-2676166-scaled.jpg", 
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
     servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-lactation-services-image-1.png", 
@@ -256,6 +255,14 @@ const useAuth = () => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Check LocalStorage first for instant Premium status
+  useEffect(() => {
+    const cachedTier = localStorage.getItem('lotus_tier');
+    if (cachedTier) {
+      setUserData(prev => ({ ...prev, tier: cachedTier }));
+    }
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       try {
@@ -266,7 +273,10 @@ const useAuth = () => {
           try {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
-              setUserData(snap.data());
+              const data = snap.data();
+              // Sync local storage if needed
+              if (data.tier) localStorage.setItem('lotus_tier', data.tier);
+              setUserData(data);
             } else {
               const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 };
               await setDoc(userRef, defaultData);
@@ -274,10 +284,12 @@ const useAuth = () => {
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
-            setUserData({ tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 });
+            // Don't overwrite if we have local cache
+            setUserData(prev => prev || { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 });
           }
         } else {
           setUserData(null);
+          localStorage.removeItem('lotus_tier');
         }
       } catch (err) {
         console.error("Auth State Error:", err);
@@ -288,12 +300,18 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
+  // Separate effect for real-time profile updates
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
-      if (doc.exists()) setUserData(doc.data());
+      if (doc.exists()) {
+        const data = doc.data();
+        if (data.tier) localStorage.setItem('lotus_tier', data.tier);
+        setUserData(data);
+      }
     }, (err) => console.log("Profile sync error (non-fatal):", err));
+    
     return () => unsubscribe();
   }, [user]);
 
@@ -310,10 +328,14 @@ const useAuth = () => {
 
   const logout = async () => {
     await signOut(auth);
+    localStorage.removeItem('lotus_tier');
   };
 
   const updateUser = async (updates) => {
     if (!user) return;
+    // Optimistic update
+    setUserData(prev => ({...prev, ...updates}));
+    
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
@@ -329,7 +351,15 @@ const useAuth = () => {
 
   const redeemCode = async (code) => {
     if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
-      await updateUser({ tier: 'premium' });
+      // Instant Update via LocalStorage/State first
+      localStorage.setItem('lotus_tier', 'premium');
+      if (userData) setUserData({ ...userData, tier: 'premium' });
+      
+      // Then try DB
+      if (user) {
+         const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+         await updateDoc(userRef, { tier: 'premium' });
+      }
       return true;
     } else {
       throw new Error("Invalid Access Code");
@@ -1195,21 +1225,22 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
 
 const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
-  // Safely check tier, defaulting to free if undefined
   const isPremium = userData?.tier === 'premium';
   
   // Local state for smooth slider
   const [progress, setProgress] = useState(userData?.journeyProgress || 0);
 
-  // Debounced save for slider
+  // Debounced save for slider - FIXED LOOP
   useEffect(() => {
+    if (!userData) return;
     const timer = setTimeout(() => {
-        if (userData && progress !== userData.journeyProgress) {
+        // Only update if value actually changed and data is loaded
+        if (progress !== userData.journeyProgress) {
             updateUser({ journeyProgress: progress });
         }
-    }, 500);
+    }, 1000);
     return () => clearTimeout(timer);
-  }, [progress, userData]);
+  }, [progress]);
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1250,7 +1281,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   };
 
   const handleProgressUpdate = (val) => {
-    // Optimistic update for UI smoothness
     setProgress(Number(val));
   };
 
@@ -1357,7 +1387,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
-
       <BackToTop />
     </div>
   );
