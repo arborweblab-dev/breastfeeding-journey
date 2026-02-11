@@ -288,14 +288,12 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  // Separate effect for real-time profile updates
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
-    }, (err) => console.log("Profile sync error (non-fatal):", err));
-    
+    }, (err) => console.log("Sync error:", err));
     return () => unsubscribe();
   }, [user]);
 
@@ -1089,8 +1087,8 @@ const BookScreen = () => {
   );
 };
 
-const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
-  const isPremium = user?.userData?.tier === 'premium';
+const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+  const isPremium = userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
@@ -1247,12 +1245,16 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   // Debounced save for slider
   useEffect(() => {
     const timer = setTimeout(() => {
-        if (progress !== userData?.journeyProgress) {
+        if (userData && progress !== userData.journeyProgress) {
             updateUser({ journeyProgress: progress });
         }
     }, 500);
     return () => clearTimeout(timer);
-  }, [progress]);
+  }, [progress, userData]); // Added userData to deps
+
+  // Handle journal entry
+  const { entries, addEntry } = useJournalData(user?.uid);
+  const [showJournal, setShowJournal] = useState(false);
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1295,7 +1297,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   const handleProgressUpdate = (val) => {
     // Optimistic update for UI smoothness
     setProgress(Number(val));
-    // The useEffect above will handle the DB update
   };
 
   const backgrounds = {
@@ -1305,6 +1306,9 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     teal: "bg-gradient-to-br from-teal-100 to-emerald-100",
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
+
+  // Safety check for rendering
+  if (!user || !userData) return null; // Prevents crash if data is momentarily missing
 
   return (
     <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
