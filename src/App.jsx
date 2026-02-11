@@ -288,14 +288,12 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  // Separate effect for real-time profile updates
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
     }, (err) => console.log("Profile sync error (non-fatal):", err));
-    
     return () => unsubscribe();
   }, [user]);
 
@@ -1253,6 +1251,10 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     }, 500);
     return () => clearTimeout(timer);
   }, [progress]);
+
+  // Handle journal entry
+  const { entries, addEntry } = useJournalData(user?.uid);
+  const [showJournal, setShowJournal] = useState(false);
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
