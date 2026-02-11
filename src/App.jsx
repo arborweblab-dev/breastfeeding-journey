@@ -179,7 +179,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class/",
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
       type: "class"
     }
   ],
