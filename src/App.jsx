@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -31,12 +31,12 @@ const APP_CONTENT = {
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
-    insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
-    website: "https://lactationlotus.com",
-    securePortal: "https://lotuslactation.intakeq.com/portal",
+    // SPECIFIC PAGES
     consultsPage: "https://lactationlotus.com/lactation-consultations/",
     classesPage: "https://lactationlotus.com/breastfeeding-classes/",
-    facebookGroup: "https://www.facebook.com/share/g/1C4ytmYEq4/"
+    insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
+    website: "https://lactationlotus.com",
+    securePortal: "https://lotuslactation.intakeq.com/portal"
   },
   images: {
     slideshow: [
@@ -169,7 +169,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class/",
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
       type: "class"
     }
   ],
@@ -726,7 +726,7 @@ const BookScreen = () => {
             {classes.map(s => (
               <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
                 <div className="h-40 relative overflow-hidden"><SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" /><div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div></div>
-                <div className="p-6"><h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3><p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p><button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button></div>
+                <div className="p-6"><h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3><p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p><button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button></div>
               </div>
             ))}
           </div>
@@ -779,7 +779,7 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
                  <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
                  <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
                    <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
@@ -792,14 +792,22 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
 
       {/* Ask Dee Section */}
       <div className="px-6 mt-8">
-        <div className="relative bg-gradient-to-br from-pink-500 to-rose-400 rounded-3xl overflow-hidden shadow-xl shadow-pink-200">
-          <div className="absolute inset-0"><SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-20" /></div>
-          <div className="relative z-10 p-8 text-white max-w-xs">
-            <div className="flex items-center gap-2 mb-2"><MessageCircle size={18} className="text-white" /><h3 className="font-heading font-bold text-2xl">Ask Dee</h3></div>
-            <p className="text-sm text-pink-100 mb-6 leading-relaxed">Have a quick question or need personalized advice? Reach out directly through the secure portal.</p>
+        <div className="relative bg-pink-50 rounded-3xl overflow-hidden shadow-xl shadow-pink-100/50">
+          <div className="absolute inset-0">
+             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-20" />
+             <div className="absolute inset-0 bg-gradient-to-r from-pink-200/85 via-pink-100/50 to-transparent"></div>
+          </div>
+          <div className="relative z-10 p-8 text-slate-800 max-w-xs">
+            <div className="flex items-center gap-2 mb-2">
+              <MessageCircle size={18} className="text-pink-500" />
+              <h3 className="font-heading font-bold text-2xl">Ask Dee</h3>
+            </div>
+            <p className="text-sm text-slate-700 mb-6 leading-relaxed font-medium">
+              Have a quick question or need personalized advice? Reach out directly through the secure portal.
+            </p>
             <div className="flex items-center gap-4">
                <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-pink-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-pink-50 transition-colors">Go to Secure Portal</button>
-               <MessageCircle className="text-white animate-pulse" size={24} />
+               <MessageCircle className="text-pink-500 animate-pulse" size={24} />
             </div>
           </div>
         </div>
@@ -904,6 +912,14 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     }
   };
 
+  const handleProgressUpdate = (val) => {
+    // Optimistic update for UI smoothness
+    const newData = { ...userData, journeyProgress: val };
+    // This requires passing setUserData from parent or just relying on fast firestore update
+    // For now, standard update
+    updateUser({ journeyProgress: val });
+  };
+
   const backgrounds = {
     default: "bg-[#FDFCFE]",
     purple: "bg-purple-50",
@@ -931,6 +947,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
       </SlideshowHeader>
 
       <div className="px-6 mt-6 space-y-6">
+        {/* Progress Bar */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
           <div className="flex justify-between items-end mb-2">
             <h3 className="font-bold text-slate-700 text-sm">My Breastfeeding Goal</h3>
@@ -940,6 +957,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           <p className="text-center text-xs text-slate-400 mt-2 italic">"Set your personal breastfeeding duration goal."</p>
         </div>
 
+        {/* Summary Report */}
         {logs.length > 0 && (
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
             <h3 className="font-bold text-slate-700 text-sm mb-4">Last 30 Days</h3>
@@ -951,8 +969,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
-        <button onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-md hover:bg-blue-700 flex items-center justify-center gap-2"><Facebook size={16}/> Join Facebook Support Group</button>
-
+        {/* Saved Posts */}
         {fullSavedPosts.length > 0 && (
           <div>
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
@@ -967,8 +984,10 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
+        {/* External Link */}
         <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-[#5b21b6] text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#4c1d95] transition-colors">Visit Website <ExternalLink size={14} /></button>
 
+        {/* Theme Picker */}
         <div className="bg-white/60 backdrop-blur rounded-2xl p-4 border border-slate-100 shadow-sm">
           <div className="flex items-center gap-2 mb-3 text-slate-600 font-bold text-xs uppercase tracking-wide"><Palette size={14} /> My Theme</div>
           <div className="flex gap-3 justify-between">
@@ -977,6 +996,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
             ))}
           </div>
         </div>
+
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
     </div>
@@ -994,6 +1014,7 @@ export default function App() {
 
   const currentTheme = userData?.bgTheme && THEMES[userData.bgTheme] ? THEMES[userData.bgTheme] : THEMES.default;
 
+  // Filter saved posts for Profile
   const savedPosts = useMemo(() => {
     if (!userData?.savedPosts) return [];
     return userData.savedPosts; 
@@ -1013,7 +1034,10 @@ export default function App() {
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]" style={{ backgroundImage: `url(${APP_CONTENT.brand.logo})`, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', backgroundSize: '80%' }} />
+      {/* SUBTLE WATERMARK BACKGROUND */}
+      <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]" 
+           style={{ backgroundImage: `url(${APP_CONTENT.brand.logo})`, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', backgroundSize: '80%' }} 
+      />
 
       <main className="max-w-md mx-auto min-h-screen relative shadow-2xl bg-white/50 backdrop-blur-sm border-x border-slate-100">
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
@@ -1024,6 +1048,7 @@ export default function App() {
         
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
+        {/* MODALS */}
         <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} onRedeem={redeemCode} userEmail={user.email} />
         <BookingModal isOpen={showBooking} onClose={() => setShowBooking(false)} />
         <PostModal post={viewingPost} onClose={() => setViewingPost(null)} />
