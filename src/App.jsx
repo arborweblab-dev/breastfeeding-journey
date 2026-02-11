@@ -170,7 +170,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class/",
       type: "class"
     }
   ],
@@ -884,12 +884,8 @@ const TrackerScreen = ({ user }) => {
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SectionHero 
-          image={APP_CONTENT.images.trackerHeader} 
-          title="Trackers" 
-          subtitle="Feeding, sleep & diapers"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 to-pink-50/90 top-[120px]"></div>
+        <SafeImage src={APP_CONTENT.images.trackerBg} className="w-full h-full object-cover opacity-20" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/80 to-pink-50/90 top-[120px]"></div>
       </div>
 
       <div className="relative z-10 pt-48">
@@ -1314,6 +1310,21 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
       </SlideshowHeader>
 
       <div className="px-6 mt-6 space-y-6">
+        {!isPremium && (
+          <button onClick={triggerUpgrade} className="w-full bg-gradient-to-r from-purple-500 to-pink-500 p-1 rounded-2xl group shadow-lg">
+             <div className="bg-white p-4 rounded-xl flex items-center gap-4 group-hover:bg-purple-50 transition-colors">
+               <div className="bg-purple-100 p-3 rounded-full text-purple-600">
+                 <Star size={24} fill="currentColor" />
+               </div>
+               <div className="flex-1 text-left">
+                 <h4 className="font-bold text-slate-800">Upgrade to Premium</h4>
+                 <p className="text-xs text-slate-500">Unlock full access to classes & guides</p>
+               </div>
+               <ChevronRight className="text-purple-300" />
+             </div>
+          </button>
+        )}
+
         {/* Progress Bar */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
           <div className="flex justify-between items-end mb-2">
