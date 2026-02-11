@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, Book, ArrowUp
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -293,7 +293,7 @@ const useAuth = () => {
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
-    }, (err) => console.log("Sync error:", err));
+    }, (err) => console.log("Profile sync error (non-fatal):", err));
     return () => unsubscribe();
   }, [user]);
 
@@ -364,28 +364,6 @@ const useTrackerData = (userId) => {
   };
 
   return { logs, addLog };
-};
-
-const useJournalData = (userId) => {
-  const [entries, setEntries] = useState([]);
-  useEffect(() => {
-    if (!userId) { setEntries([]); return; }
-    const q = query(collection(db, 'artifacts', appId, 'users', userId, 'journal'), orderBy('timestamp', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setEntries(data);
-    }, (err) => console.log("Journal sync error:", err));
-    return () => unsubscribe();
-  }, [userId]);
-
-  const addEntry = async (text) => {
-    if (!userId) return;
-    await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'journal'), {
-      timestamp: new Date().toISOString(),
-      text
-    });
-  };
-  return { entries, addEntry };
 };
 
 // --- COMPONENTS ---
@@ -610,26 +588,6 @@ const BookingModal = ({ isOpen, onClose }) => {
              <ChevronRight className="text-white/80" />
           </button>
         </div>
-      </div>
-    </div>
-  );
-};
-
-const JournalModal = ({ isOpen, onClose, addEntry }) => {
-  const [text, setText] = useState("");
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
-        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4">Journal Entry</h3>
-        <textarea 
-          className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" 
-          placeholder="How are you feeling today?" 
-          value={text} 
-          onChange={(e) => setText(e.target.value)} 
-        />
-        <button onClick={() => { addEntry(text); setText(""); onClose(); }} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl">Save Entry</button>
       </div>
     </div>
   );
@@ -1252,9 +1210,28 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     return () => clearTimeout(timer);
   }, [progress, userData]); // Added userData to deps
 
-  // Handle journal entry
-  const { entries, addEntry } = useJournalData(user?.uid);
+  // Handle journal entry: Since the hook isn't directly passed here, 
+  // we'll rely on the top level or recreate it locally for simplicity if hooks were removed
+  // Re-adding a simplified local journal fetch to prevent prop drilling complexity
+  const [entries, setEntries] = useState([]);
   const [showJournal, setShowJournal] = useState(false);
+
+  useEffect(() => {
+    if(!user?.uid) return;
+    const q = query(collection(db, 'artifacts', appId, 'users', user.uid, 'journal'), orderBy('timestamp', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setEntries(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    }, (err) => console.log("Journal sync error:", err));
+    return () => unsubscribe();
+  }, [user]);
+
+  const addEntry = async (text) => {
+    if (!user?.uid) return;
+    await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'journal'), {
+      timestamp: new Date().toISOString(),
+      text
+    });
+  };
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
