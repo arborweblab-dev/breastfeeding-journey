@@ -31,11 +31,11 @@ const APP_CONTENT = {
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
+    consultsPage: "https://lactationlotus.com/lactation-consultations/",
+    classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
-    securePortal: "https://lotuslactation.intakeq.com/portal",
-    consultsPage: "https://lactationlotus.com/lactation-consultations/",
-    classesPage: "https://lactationlotus.com/breastfeeding-classes/"
+    securePortal: "https://lotuslactation.intakeq.com/portal"
   },
   images: {
     slideshow: [
@@ -140,7 +140,7 @@ const APP_CONTENT = {
       title: "Class: Virtual Prenatal Breastfeeding",
       price: "Register",
       desc: "Learn the fundamentals before baby arrives.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/omurden-cengiz-G2iJF_aUws-unsplash-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-william-fortunato-6392810-scaled.jpg", // New image
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
       type: "class"
     },
@@ -149,7 +149,7 @@ const APP_CONTENT = {
       title: "Class: Newborn & Postpartum Care",
       price: "Register",
       desc: "What to expect in the 4th trimester.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491724-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491340-scaled.jpg", // New image
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
       type: "class"
     },
@@ -158,7 +158,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Register",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-helenalopes-7943124-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-helenalopes-7943124-scaled.jpg", // Recycled but fitting if needed, or use a distinct pump image
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
       type: "class"
     }
@@ -412,7 +412,10 @@ const NavBar = ({ activeTab, setTab }) => {
         {tabs.map(t => (
           <button 
             key={t.id} 
-            onClick={() => setTab(t.id)}
+            onClick={() => {
+              setTab(t.id);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300 ${activeTab === t.id ? 'text-purple-600' : 'text-slate-400 hover:text-purple-400'}`}
           >
             <t.icon size={24} strokeWidth={activeTab === t.id ? 2.5 : 2} className={activeTab === t.id ? "drop-shadow-sm" : ""} />
@@ -471,7 +474,7 @@ const PostModal = ({ post, onClose }) => {
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
         {/* Prose Styling for WP Content */}
         <div 
-          className="prose prose-purple prose-sm max-w-none text-slate-600 prose-img:rounded-3xl prose-img:shadow-md prose-headings:font-heading prose-headings:text-slate-800"
+          className="prose prose-purple prose-sm max-w-none text-slate-600 prose-img:rounded-3xl prose-img:shadow-md prose-headings:font-heading prose-headings:text-slate-800 prose-headings:mb-2 prose-p:mb-4 prose-p:leading-relaxed prose-a:text-purple-600 prose-a:font-bold"
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
         
@@ -491,8 +494,8 @@ const PostModal = ({ post, onClose }) => {
 const BookingModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in slide-in-from-bottom duration-300">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in zoom-in-95 duration-300">
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
           <X size={24} />
         </button>
@@ -1230,7 +1233,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         {/* Progress Bar */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
           <div className="flex justify-between items-end mb-2">
-            <h3 className="font-bold text-slate-700 text-sm">My Journey Goal</h3>
+            <h3 className="font-bold text-slate-700 text-sm">My Breastfeeding Goal</h3>
             <span className="text-xs font-bold text-purple-600">{userData?.journeyProgress || 0} Months</span>
           </div>
           <input 
@@ -1240,7 +1243,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
             onChange={(e) => handleProgressUpdate(e.target.value)}
             className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500"
           />
-          <p className="text-center text-xs text-slate-400 mt-2 italic">"You are doing amazing, Mama. Every drop counts."</p>
+          <p className="text-center text-xs text-slate-400 mt-2 italic">"Set your personal breastfeeding duration goal."</p>
         </div>
 
         {/* Summary Report */}
