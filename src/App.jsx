@@ -31,12 +31,11 @@ const APP_CONTENT = {
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
-    // SPECIFIC PAGES
-    consultsPage: "https://lactationlotus.com/lactation-consultations/",
-    classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
-    securePortal: "https://lotuslactation.intakeq.com/portal"
+    securePortal: "https://lotuslactation.intakeq.com/portal",
+    consultsPage: "https://lactationlotus.com/lactation-consultations/",
+    classesPage: "https://lactationlotus.com/breastfeeding-classes/"
   },
   images: {
     slideshow: [
@@ -52,7 +51,7 @@ const APP_CONTENT = {
     resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2025/09/DSC_2242-scaled.jpg",
     askDeeHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Dee-Miller-IBCLC-image-1.png",
   },
-  wpPosts: [], // Will be populated by API
+  wpPosts: [], 
   services: [
     {
       id: "prenatal-home",
@@ -126,6 +125,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
+    // CLASSES
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -269,14 +269,12 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  // Separate effect for real-time profile updates (prevents blocking)
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
     }, (err) => console.log("Profile sync error (non-fatal):", err));
-    
     return () => unsubscribe();
   }, [user]);
 
@@ -886,4 +884,481 @@ const TrackerScreen = ({ user }) => {
   );
 };
 
-const HomeScreen = ({ user, setTab, setShow
+const HomeScreen = ({ user, setTab, setShowBooking }) => (
+  <div className="pb-32 animate-in fade-in duration-700">
+    <SlideshowHeader images={APP_CONTENT.images.slideshow}>
+      <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
+        <div className="bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-sm">
+           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
+        </div>
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-8 text-white">
+        <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">Welcome Back, {user.displayName?.split(' ')[0] || 'Mama'}</h1>
+        <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">Your Breastfeeding Journey continues here.</p>
+        <div className="flex gap-3">
+          <button onClick={() => setTab('track')} className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"><Timer size={14}/> Track</button>
+          <button onClick={() => setShowBooking(true)} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Calendar size={14}/> Book</button>
+        </div>
+      </div>
+    </SlideshowHeader>
+
+    <div className="px-6 mt-8">
+      <div className="flex justify-between items-end mb-6">
+        <h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3>
+      </div>
+      <div className="space-y-4">
+        <div onClick={() => setTab('learn')} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all">
+          <div className="relative z-10">
+             <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Latest Post</div>
+             <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
+             <p className="text-slate-600 text-sm">Read the full guide.</p>
+          </div>
+          <SafeImage src="https://images.unsplash.com/photo-1555252333-9f8e92e65df4?auto=format&fit=crop&w=300&q=80" className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
+        </div>
+        <div onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center">
+           <div>
+              <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
+              <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
+           </div>
+           <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm"><ShieldCheck className="text-teal-600" size={24} /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const BookScreen = () => {
+  const consults = APP_CONTENT.services.filter(s => s.type === 'consult');
+  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
+
+  return (
+    <div className="pb-32 animate-in fade-in duration-700">
+      <SectionHero 
+        image={APP_CONTENT.images.servicesHeader} 
+        title="Services" 
+        subtitle="Holistic care for you & baby."
+      />
+      <div className="px-6 space-y-6 mt-6">
+        <div>
+          <h3 className="font-bold text-slate-500 uppercase tracking-wide text-sm mb-4">Consultations</h3>
+          <div className="space-y-4">
+            {consults.map(s => (
+              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
+                <div className="h-40 relative overflow-hidden">
+                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">View Details <ExternalLink size={14} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-slate-500 uppercase tracking-wide text-sm mb-4 pt-4 border-t border-slate-100">Virtual Classes</h3>
+          <div className="space-y-4">
+            {classes.map(s => (
+              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
+                <div className="h-40 relative overflow-hidden">
+                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Register <ExternalLink size={14} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+  const isPremium = user?.userData?.tier === 'premium';
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const res = await fetch(APP_CONTENT.settings.wpApiUrl);
+        const data = await res.json();
+        const loadedPosts = data.map(post => ({
+          id: post.id,
+          title: post.title.rendered,
+          excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
+          content: post.content.rendered,
+          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
+          link: post.link,
+          locked: post.acf?.content_tier === 'premium' 
+        }));
+        setPosts(loadedPosts);
+      } catch (e) {
+        console.error("WP Fetch Error", e);
+        setPosts(APP_CONTENT.wpPosts);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPosts();
+  }, []);
+
+  const filteredPosts = posts.filter(p => {
+    if (filter === 'all') return true;
+    if (filter === 'basic') return !p.locked;
+    if (filter === 'premium') return p.locked;
+    return true;
+  });
+
+  return (
+    <div className="pb-32 animate-in fade-in duration-700">
+      <SectionHero 
+        image={APP_CONTENT.images.resourcesHeader} 
+        title="Resources" 
+        subtitle="Expert advice from the blog."
+      />
+
+      {/* Ask Dee Section */}
+      <div className="px-6 mt-8">
+        <div className="relative bg-slate-900 rounded-3xl overflow-hidden shadow-xl shadow-purple-900/10">
+          <div className="absolute inset-0">
+             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-80" />
+             <div className="absolute inset-0 bg-gradient-to-r from-purple-900/90 to-transparent"></div>
+          </div>
+          <div className="relative z-10 p-8 text-white max-w-xs">
+            <div className="flex items-center gap-2 mb-2">
+              <MessageCircle size={18} className="text-pink-300" />
+              <h3 className="font-heading font-bold text-2xl">Ask Dee</h3>
+            </div>
+            <p className="text-sm text-purple-100 mb-6 leading-relaxed">
+              Have a quick question or need personalized advice? Reach out directly through the secure portal.
+            </p>
+            <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-purple-900 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">
+              Go to Secure Portal
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Upcoming Classes Section */}
+      <div className="px-6 mt-8">
+         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Upcoming Classes</h3>
+         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
+            {classes.map(c => (
+              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+                 <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
+                 <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
+                   <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
+                   <h4 className="text-white font-bold text-xs leading-tight">{c.title.replace('Class: ', '')}</h4>
+                 </div>
+              </div>
+            ))}
+         </div>
+      </div>
+      
+      {/* FAQ Section */}
+      <div className="px-6 mt-8">
+        <div className="flex items-center gap-2 mb-4">
+           <HelpCircle size={18} className="text-teal-600" />
+           <h3 className="font-heading font-bold text-lg text-slate-800">Frequently Asked Questions</h3>
+        </div>
+        <FAQAccordion />
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="px-6 mt-8 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        {['all', 'basic', 'premium'].map(f => (
+          <button 
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${filter === f ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-slate-500 border border-slate-100'}`}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-6 space-y-6 mt-4">
+        {filteredPosts.map((post) => (
+          <div key={post.id} className="bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
+            <div className="w-20 h-20 rounded-2xl overflow-hidden shrink-0">
+              <SafeImage src={post.image} className="w-full h-full object-cover" />
+            </div>
+            <div className="flex-1" onClick={() => {
+              if (post.locked && !isPremium) triggerUpgrade();
+              else setViewingPost(post);
+            }}>
+               <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2">{post.title}</h4>
+               <div className="flex justify-between items-center mt-2">
+                 <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
+                 {post.locked && !isPremium && (
+                   <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
+                 )}
+               </div>
+            </div>
+            {/* Heart Button */}
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleSavedPost(post.id);
+              }}
+              className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
+            >
+              <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
+            </button>
+          </div>
+        ))}
+        {!isPremium && (
+          <div className="mt-8 bg-gradient-to-br from-purple-500 to-pink-500 p-8 rounded-3xl text-center relative overflow-hidden shadow-2xl shadow-purple-200">
+            <Zap className="w-10 h-10 mx-auto mb-4 text-white animate-pulse" fill="currentColor" />
+            <h3 className="font-heading font-bold text-2xl text-white mb-2">Join the Inner Circle</h3>
+            <p className="text-white/90 text-sm font-medium mb-8">Unlock exclusive video classes and downloadable guides.</p>
+            <button onClick={triggerUpgrade} className="w-full bg-white text-purple-600 font-bold py-4 rounded-xl uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Upgrade to Unlock</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
+  const fileInputRef = useRef(null);
+  const isPremium = userData?.tier === 'premium';
+  
+  // Need to fetch full post objects for saved items
+  const [fullSavedPosts, setFullSavedPosts] = useState([]);
+  
+  useEffect(() => {
+    // In a real app we'd fetch these by ID, here we filter from existing context or re-fetch
+    // For simplicity in this demo structure, we'll re-fetch just to show them
+    const loadSaved = async () => {
+       if (savedPosts.length === 0) {
+         setFullSavedPosts([]);
+         return;
+       }
+       try {
+         const res = await fetch(APP_CONTENT.settings.wpApiUrl);
+         const data = await res.json();
+         const allPosts = data.map(post => ({
+          id: post.id,
+          title: post.title.rendered,
+          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
+          content: post.content.rendered
+         }));
+         setFullSavedPosts(allPosts.filter(p => savedPosts.includes(p.id)));
+       } catch (e) { console.error(e); }
+    };
+    loadSaved();
+  }, [savedPosts]);
+
+  // Calculate Summary
+  const summary = useMemo(() => {
+    const last30 = logs.filter(l => new Date(l.timestamp) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
+    return {
+      feeds: last30.filter(l => l.type === 'feed').length,
+      sleep: last30.filter(l => l.type === 'sleep').reduce((acc, curr) => acc + (curr.duration || 0)/3600, 0).toFixed(1), // hours
+      diapers: last30.filter(l => l.type === 'diaper').length
+    };
+  }, [logs]);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => updateUser({ avatar: reader.result });
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleProgressUpdate = (val) => {
+    // Optimistic update for UI smoothness
+    const newData = { ...userData, journeyProgress: val };
+    // This requires passing setUserData from parent or just relying on fast firestore update
+    // For now, standard update
+    updateUser({ journeyProgress: val });
+  };
+
+  const backgrounds = {
+    default: "bg-[#FDFCFE]",
+    purple: "bg-purple-50",
+    pink: "bg-pink-50",
+    teal: "bg-teal-50",
+    sunset: "bg-gradient-to-br from-orange-50 to-pink-50",
+  };
+
+  return (
+    <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
+      <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
+        <div className="absolute top-6 left-6">
+           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
+           <div className="relative w-24 h-24 mb-3">
+              <div className="w-full h-full rounded-full p-1 bg-white/30 backdrop-blur shadow-2xl overflow-hidden">
+                 {userData?.avatar ? (
+                   <img src={userData.avatar} className="w-full h-full rounded-full object-cover" alt="Profile" />
+                 ) : (
+                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-3xl font-heading font-bold text-purple-400">
+                     {user?.displayName?.[0]}
+                   </div>
+                 )}
+              </div>
+              <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white p-1.5 rounded-full shadow-lg text-slate-600 hover:text-purple-600">
+                <Camera size={14} />
+              </button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+           </div>
+           <h2 className="text-2xl font-heading font-bold">{user?.displayName}</h2>
+           <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
+           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">
+             {isPremium ? 'Premium Member' : 'Free Account'}
+           </span>
+        </div>
+      </SlideshowHeader>
+
+      <div className="px-6 mt-6 space-y-6">
+        {/* Progress Bar */}
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
+          <div className="flex justify-between items-end mb-2">
+            <h3 className="font-bold text-slate-700 text-sm">My Journey Goal</h3>
+            <span className="text-xs font-bold text-purple-600">{userData?.journeyProgress || 0} Months</span>
+          </div>
+          <input 
+            type="range" 
+            min="0" max="24" 
+            value={userData?.journeyProgress || 0} 
+            onChange={(e) => handleProgressUpdate(e.target.value)}
+            className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500"
+          />
+          <p className="text-center text-xs text-slate-400 mt-2 italic">"You are doing amazing, Mama. Every drop counts."</p>
+        </div>
+
+        {/* Summary Report */}
+        {logs.length > 0 && (
+          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
+            <h3 className="font-bold text-slate-700 text-sm mb-4">Last 30 Days</h3>
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p className="text-xl font-bold text-slate-800">{summary.feeds}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Feeds</p>
+              </div>
+              <div className="border-x border-slate-100">
+                <p className="text-xl font-bold text-slate-800">{summary.sleep}h</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Sleep</p>
+              </div>
+              <div>
+                <p className="text-xl font-bold text-slate-800">{summary.diapers}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Diapers</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Saved Posts */}
+        {fullSavedPosts.length > 0 && (
+          <div>
+            <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
+            <div className="space-y-3">
+              {fullSavedPosts.map(post => (
+                <div key={post.id} onClick={() => setViewingPost(post)} className="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3 cursor-pointer hover:bg-slate-50">
+                  <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0"><img src={post.image} className="w-full h-full object-cover" /></div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-slate-700 text-sm truncate">{post.title}</h4>
+                    <span className="text-[10px] text-purple-500 font-bold uppercase">Read Now</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* External Link */}
+        <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-[#5b21b6] text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#4c1d95] transition-colors">
+          Visit Website <ExternalLink size={14} />
+        </button>
+
+        {/* Theme Picker */}
+        <div className="bg-white/60 backdrop-blur rounded-2xl p-4 border border-slate-100 shadow-sm">
+          <div className="flex items-center gap-2 mb-3 text-slate-600 font-bold text-xs uppercase tracking-wide">
+            <Palette size={14} /> My Theme
+          </div>
+          <div className="flex gap-3 justify-between">
+            {Object.keys(backgrounds).map((bgKey) => (
+              <button 
+                key={bgKey}
+                onClick={() => updateUser({ bgTheme: bgKey })}
+                className={`w-8 h-8 rounded-full border-2 shadow-sm ${backgrounds[bgKey]} ${userData?.bgTheme === bgKey ? 'border-purple-500 scale-110 shadow-md' : 'border-slate-200'}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
+      </div>
+    </div>
+  );
+};
+
+// --- MAIN APP ---
+export default function App() {
+  const [activeTab, setActiveTab] = useState('home');
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showBooking, setShowBooking] = useState(false);
+  const [viewingPost, setViewingPost] = useState(null);
+  const { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost } = useAuth();
+  const { logs } = useTrackerData(user?.uid);
+
+  const currentTheme = userData?.bgTheme && THEMES[userData.bgTheme] ? THEMES[userData.bgTheme] : THEMES.default;
+
+  // Filter saved posts for Profile
+  const savedPosts = useMemo(() => {
+    if (!userData?.savedPosts) return [];
+    return userData.savedPosts; 
+  }, [userData]);
+
+  if (loading) return <div className="min-h-screen bg-purple-50 flex items-center justify-center"><div className="w-12 h-12 border-4 border-purple-200 border-t-purple-500 rounded-full animate-spin"/></div>;
+
+  if (!user) return <AuthScreen onLogin={login} onSignup={signup} />;
+
+  return (
+    <div className={`min-h-screen font-sans text-slate-900 relative transition-colors duration-500 ${currentTheme}`}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;700;800&display=swap');
+        .font-heading { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Montserrat', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+      `}</style>
+
+      {/* SUBTLE WATERMARK BACKGROUND */}
+      <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]" 
+           style={{ backgroundImage: `url(${APP_CONTENT.brand.logo})`, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', backgroundSize: '80%' }} 
+      />
+
+      <main className="max-w-md mx-auto min-h-screen relative shadow-2xl bg-white/50 backdrop-blur-sm border-x border-slate-100">
+        {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
+        {activeTab === 'track' && <TrackerScreen user={user} />}
+        {activeTab === 'book' && <BookScreen />}
+        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
+        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
+        
+        <NavBar activeTab={activeTab} setTab={setActiveTab} />
+        
+        {/* MODALS */}
+        <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} onRedeem={redeemCode} userEmail={user.email} />
+        <BookingModal isOpen={showBooking} onClose={() => setShowBooking(false)} />
+        <PostModal post={viewingPost} onClose={() => setViewingPost(null)} />
+      </main>
+    </div>
+  );
+}
