@@ -63,6 +63,7 @@ const APP_CONTENT = {
   ],
   wpPosts: [], 
   services: [
+    // CONSULTS
     {
       id: "prenatal-home",
       title: "In-Home Prenatal Consultant",
@@ -135,7 +136,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
-    // CLASSES
+    // CLASSES (Updated Links)
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -169,7 +170,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class/",
       type: "class"
     }
   ],
@@ -196,7 +197,6 @@ const APP_CONTENT = {
 // ==========================================
 // 🌈 THEMES & CONFIG
 // ==========================================
-// Updated themes with stronger saturation and unique watermarks/filters
 const THEMES = {
   default: {
     bg: "bg-[#FDFCFE]",
@@ -253,7 +253,6 @@ const useAuth = () => {
         setUser(currentUser);
         if (currentUser) {
           const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
-          
           try {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
@@ -271,7 +270,7 @@ const useAuth = () => {
           setUserData(null);
         }
       } catch (err) {
-        console.error("Auth State Error:", err);
+        console.error("Auth Error:", err);
       } finally {
         setLoading(false);
       }
@@ -284,31 +283,23 @@ const useAuth = () => {
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
-    }, (err) => console.log("Profile sync error (non-fatal):", err));
+    }, (err) => console.log("Sync error:", err));
     return () => unsubscribe();
   }, [user]);
 
-  const login = async (email, password) => {
-    await signInWithEmailAndPassword(auth, email, password);
-  };
-
+  const login = (email, password) => signInWithEmailAndPassword(auth, email, password);
   const signup = async (name, email, password) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main');
     await setDoc(userRef, { tier: 'free', bgTheme: 'default', name: name, savedPosts: [], journeyProgress: 0 });
   };
-
-  const logout = async () => {
-    await signOut(auth);
-  };
-
+  const logout = () => signOut(auth);
   const updateUser = async (updates) => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
-
   const toggleSavedPost = async (postId) => {
     if (!userData) return;
     const currentSaved = userData.savedPosts || [];
@@ -317,14 +308,12 @@ const useAuth = () => {
       : [...currentSaved, postId];
     await updateUser({ savedPosts: newSaved });
   };
-
   const redeemCode = async (code) => {
     if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
       await updateUser({ tier: 'premium' });
       return true;
-    } else {
-      throw new Error("Invalid Access Code");
     }
+    throw new Error("Invalid Access Code");
   };
 
   return { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost };
@@ -336,8 +325,7 @@ const useTrackerData = (userId) => {
     if (!userId) { setLogs([]); return; }
     const q = query(collection(db, 'artifacts', appId, 'users', userId, 'logs'), orderBy('timestamp', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setLogs(data);
+      setLogs(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     }, (err) => console.log("Tracker sync error:", err));
     return () => unsubscribe();
   }, [userId]);
@@ -481,6 +469,7 @@ const FAQAccordion = () => {
         </div>
     );
 };
+
 
 // --- MODALS ---
 
@@ -682,14 +671,12 @@ const TrackerScreen = ({ user }) => {
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SafeImage src={APP_CONTENT.images.trackerBg} className="w-full h-full object-cover opacity-20" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/80 to-pink-50/90 top-[120px]"></div>
+        <SafeImage src={APP_CONTENT.images.trackerHeader} className="w-full h-[200px] object-cover opacity-90" />
+        <div className="absolute top-4 left-6 z-20 text-white font-heading font-bold text-2xl drop-shadow-md">Trackers</div>
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 to-pink-50/90 top-[120px]"></div>
       </div>
-      <div className="relative z-10">
-        <div className="px-6 pt-12 pb-6">
-            <h2 className="text-sm font-bold text-purple-600 uppercase tracking-widest bg-white/50 backdrop-blur w-fit px-3 py-1 rounded-full mb-1">Trackers</h2>
-        </div>
-        <div className="px-6 pb-4 -mt-2">
+      <div className="relative z-10 pt-48">
+        <div className="px-6 pb-4">
             <h2 className="text-3xl font-heading font-bold text-slate-800">Activity Log</h2>
             <p className="text-slate-600 text-sm mt-1">Feeding, sleep & diapers</p>
         </div>
@@ -755,9 +742,9 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
       </div>
     </SlideshowHeader>
     <div className="px-6 mt-8">
-      <TipsCarousel />
-      <div className="flex justify-between items-end mb-6 mt-8"><h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3></div>
+      <div className="flex justify-between items-end mb-6"><h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3></div>
       <div className="space-y-4">
+        <TipsCarousel />
         <div onClick={() => setTab('learn')} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all">
           <div className="relative z-10"><div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Latest Post</div><h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4><p className="text-slate-600 text-sm">Read the full guide.</p></div>
           <SafeImage src={APP_CONTENT.images.latestPostThumb} className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
@@ -795,7 +782,7 @@ const BookScreen = () => {
             {classes.map(s => (
               <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
                 <div className="h-40 relative overflow-hidden"><SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" /><div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div></div>
-                <div className="p-6"><h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3><p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p><button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button></div>
+                <div className="p-6"><h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3><p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p><button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button></div>
               </div>
             ))}
           </div>
@@ -861,22 +848,22 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
 
       {/* Ask Dee Section */}
       <div className="px-6 mt-8">
-        <div className="relative bg-gradient-to-r from-teal-100/80 via-teal-50/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-teal-100/50">
+        <div className="relative bg-gradient-to-r from-pink-100/90 via-pink-50/70 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-pink-100/50">
           <div className="absolute inset-0">
              <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-20" />
-             <div className="absolute inset-0 bg-gradient-to-r from-teal-100/80 via-teal-50/50 to-transparent"></div>
+             <div className="absolute inset-0 bg-gradient-to-r from-pink-200/90 via-pink-100/60 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
             <div className="flex items-center gap-2 mb-2">
-              <MessageCircle size={18} className="text-teal-600" />
-              <h3 className="font-heading font-bold text-2xl text-teal-800">Ask Dee</h3>
+              <MessageCircle size={18} className="text-pink-600" />
+              <h3 className="font-heading font-bold text-2xl text-pink-800">Ask Dee</h3>
             </div>
-            <p className="text-sm text-teal-800 mb-6 leading-relaxed font-medium">
+            <p className="text-sm text-pink-900 mb-6 leading-relaxed font-medium">
               Have a quick question or need personalized advice? Reach out directly through the secure portal.
             </p>
             <div className="flex items-center gap-4">
-               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-teal-700 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-teal-50 transition-colors">Go to Secure Portal</button>
-               <MessageCircle className="text-teal-600 animate-pulse" size={24} />
+               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-pink-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-pink-50 transition-colors">Go to Secure Portal</button>
+               <MessageCircle className="text-pink-600 animate-pulse" size={24} />
             </div>
           </div>
         </div>
@@ -926,31 +913,9 @@ const LibraryScreen = ({ user, triggerUpgrade, setViewingPost, toggleSavedPost, 
   );
 };
 
-const JournalModal = ({ isOpen, onClose, addEntry }) => {
-  const [text, setText] = useState("");
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
-        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4">Daily Reflection</h3>
-        <textarea 
-          className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" 
-          placeholder="How are you feeling today?" 
-          value={text} 
-          onChange={(e) => setText(e.target.value)} 
-        />
-        <button onClick={() => { addEntry(text); setText(""); onClose(); }} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl">Save Entry</button>
-      </div>
-    </div>
-  );
-};
-
 const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
   const isPremium = userData?.tier === 'premium';
-  const { entries, addEntry } = useJournalData(user?.uid);
-  const [showJournal, setShowJournal] = useState(false);
   
   // Local state for smooth slider
   const [progress, setProgress] = useState(userData?.journeyProgress || 0);
@@ -1005,10 +970,8 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
   const handleProgressUpdate = (val) => {
     // Optimistic update for UI smoothness
-    const newData = { ...userData, journeyProgress: val };
-    // This requires passing setUserData from parent or just relying on fast firestore update
-    // For now, standard update
-    updateUser({ journeyProgress: val });
+    setProgress(Number(val));
+    // The useEffect above will handle the DB update
   };
 
   const backgrounds = {
@@ -1044,7 +1007,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
             <h3 className="font-bold text-slate-700 text-sm">My Breastfeeding Goal</h3>
             <span className="text-xs font-bold text-purple-600">{progress} Months</span>
           </div>
-          <input type="range" min="0" max="24" value={progress} onChange={(e) => setProgress(Number(e.target.value))} className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500" />
+          <input type="range" min="0" max="24" value={progress} onChange={(e) => handleProgressUpdate(e.target.value)} className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500" />
           <p className="text-center text-xs text-slate-400 mt-2 italic">"Set your personal breastfeeding duration goal."</p>
         </div>
 
@@ -1059,24 +1022,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
             </div>
           </div>
         )}
-
-        {/* Journal Section */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="font-bold text-slate-700 text-sm">My Journal</h3>
-            <button onClick={() => setShowJournal(true)} className="text-xs font-bold text-purple-600 flex items-center gap-1"><PenTool size={12}/> Write</button>
-          </div>
-          {entries.length === 0 ? <p className="text-xs text-slate-400 italic">No entries yet.</p> : (
-            <div className="space-y-3">
-              {entries.slice(0, 3).map(entry => (
-                <div key={entry.id} className="border-l-2 border-purple-200 pl-3">
-                  <p className="text-xs text-slate-600 line-clamp-2">{entry.text}</p>
-                  <p className="text-[10px] text-slate-400 mt-1">{new Date(entry.timestamp).toLocaleDateString()}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
 
         {/* Saved Posts */}
         {fullSavedPosts.length > 0 && (
@@ -1108,8 +1053,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
-
-      <JournalModal isOpen={showJournal} onClose={() => setShowJournal(false)} addEntry={addEntry} />
     </div>
   );
 };
