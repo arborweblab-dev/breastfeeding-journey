@@ -146,7 +146,7 @@ const APP_CONTENT = {
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
-    // CLASSES
+    // CLASSES (Updated with Specific Links)
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
@@ -269,14 +269,12 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  // Separate effect for real-time profile updates (prevents blocking)
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
     }, (err) => console.log("Profile sync error (non-fatal):", err));
-    
     return () => unsubscribe();
   }, [user]);
 
@@ -490,7 +488,7 @@ const PostModal = ({ post, onClose }) => {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
-        {/* Prose Styling for WP Content */}
+        {/* Enhanced Prose Styling for Blog Content */}
         <div 
           className="prose prose-lg prose-purple max-w-none text-slate-600 
           prose-headings:font-heading prose-headings:text-purple-800 prose-headings:font-bold
