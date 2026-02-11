@@ -288,12 +288,14 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
+  // Separate effect for real-time profile updates
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) setUserData(doc.data());
     }, (err) => console.log("Profile sync error (non-fatal):", err));
+    
     return () => unsubscribe();
   }, [user]);
 
