@@ -260,7 +260,6 @@ const useAuth = () => {
         setUser(currentUser);
         if (currentUser) {
           const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
-          
           try {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
@@ -316,9 +315,7 @@ const useAuth = () => {
 
   const updateUser = async (updates) => {
     if (!user) return;
-    // Optimistic update
-    setUserData(prev => ({...prev, ...updates}));
-    
+    setUserData(prev => ({...prev, ...updates})); // Optimistic update
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
@@ -520,7 +517,6 @@ const PostModal = ({ post, onClose }) => {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
-        {/* Enhanced Prose Styling for Blog Content */}
         <div 
           className="prose prose-lg prose-purple max-w-none text-slate-600 
           prose-headings:font-heading prose-headings:text-purple-800 prose-headings:font-bold
@@ -531,8 +527,6 @@ const PostModal = ({ post, onClose }) => {
           prose-li:marker:text-purple-400"
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
-        
-        {/* CTA at Bottom */}
         <div className="mt-12 bg-purple-50 p-6 rounded-3xl border border-purple-100 text-center">
           <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
           <p className="text-sm text-slate-500 mb-4">Book a consultation or class with Dee today.</p>
@@ -959,7 +953,7 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
           content: post.content.rendered,
           image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
           link: post.link,
-          locked: false // Removed premium check
+          locked: false 
         }));
         setPosts(loadedPosts);
       } catch (e) {
