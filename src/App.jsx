@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, Book, ArrowUp
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, ArrowUp
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -1231,7 +1231,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   // Local state for smooth slider
   const [progress, setProgress] = useState(userData?.journeyProgress || 0);
 
-  // Debounced save for slider - FIXED LOOP
+  // Debounced save for slider
   useEffect(() => {
     if (!userData) return;
     const timer = setTimeout(() => {
