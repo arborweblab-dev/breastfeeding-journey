@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
-  Home, Calendar, BookOpen, User, ChevronRight, Star, Heart, 
+  Home, Calendar, BookOpen, User, Lock, ChevronRight, Star, Heart, 
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
@@ -25,9 +25,11 @@ const APP_CONTENT = {
     logo: "https://lactationlotus.com/wp-content/uploads/2025/08/lotus-lactation-icon.png", 
   },
   settings: {
+    accessCode: "LOTUS-VIP", 
     wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=20", 
   },
   links: {
+    upgradePage: "https://lactationlotus.com/product/premium-membership", 
     booking: "https://intakeq.com/booking/YOUR_ID",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
@@ -254,6 +256,14 @@ const useAuth = () => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Check LocalStorage first for instant Premium status
+  useEffect(() => {
+    const cachedTier = localStorage.getItem('lotus_tier');
+    if (cachedTier) {
+      setUserData(prev => ({ ...prev, tier: cachedTier }));
+    }
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       try {
@@ -266,16 +276,17 @@ const useAuth = () => {
             if (snap.exists()) {
               setUserData(snap.data());
             } else {
-              const defaultData = { bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] };
+              const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 };
               await setDoc(userRef, defaultData);
               setUserData(defaultData);
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
-            setUserData({ bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] });
+            setUserData({ tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 });
           }
         } else {
           setUserData(null);
+          localStorage.removeItem('lotus_tier');
         }
       } catch (err) {
         console.error("Auth State Error:", err);
@@ -292,7 +303,9 @@ const useAuth = () => {
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     const unsubscribe = onSnapshot(userRef, (doc) => {
       if (doc.exists()) {
-        setUserData(doc.data());
+        const data = doc.data();
+        if (data.tier) localStorage.setItem('lotus_tier', data.tier);
+        setUserData(data);
       }
     }, (err) => console.log("Profile sync error (non-fatal):", err));
     
@@ -307,16 +320,19 @@ const useAuth = () => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main');
-    await setDoc(userRef, { bgTheme: 'default', name: name, savedPosts: [] });
+    await setDoc(userRef, { tier: 'free', bgTheme: 'default', name: name, savedPosts: [], journeyProgress: 0 });
   };
 
   const logout = async () => {
     await signOut(auth);
+    localStorage.removeItem('lotus_tier');
   };
 
   const updateUser = async (updates) => {
     if (!user) return;
-    setUserData(prev => ({...prev, ...updates})); // Optimistic update
+    // Optimistic update
+    setUserData(prev => ({...prev, ...updates}));
+    
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
@@ -330,7 +346,26 @@ const useAuth = () => {
     await updateUser({ savedPosts: newSaved });
   };
 
-  return { user, userData, loading, login, signup, logout, updateUser, toggleSavedPost };
+  const redeemCode = async (code) => {
+    if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
+      // Instant Update via LocalStorage/State first
+      localStorage.setItem('lotus_tier', 'premium');
+      // If we have userData, update it instantly. If not (shouldn't happen here), fine.
+      if (userData) setUserData(prev => ({ ...prev, tier: 'premium' }));
+      else setUserData({ tier: 'premium' }); 
+      
+      // Then try DB
+      if (user) {
+         const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+         await updateDoc(userRef, { tier: 'premium' });
+      }
+      return true;
+    } else {
+      throw new Error("Invalid Access Code");
+    }
+  };
+
+  return { user, userData, loading, login, signup, logout, updateUser, toggleSavedPost, redeemCode };
 };
 
 const useTrackerData = (userId) => {
@@ -518,6 +553,7 @@ const PostModal = ({ post, onClose }) => {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
+        {/* Enhanced Prose Styling for Blog Content */}
         <div 
           className="prose prose-lg prose-purple max-w-none text-slate-600 
           prose-headings:font-heading prose-headings:text-purple-800 prose-headings:font-bold
@@ -581,6 +617,106 @@ const BookingModal = ({ isOpen, onClose }) => {
              <ChevronRight className="text-white/80" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+};
+
+const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleRedeem = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      await onRedeem(code);
+      setSuccess(true);
+      setTimeout(() => {
+        onClose();
+        setSuccess(false);
+        setCode('');
+      }, 1500);
+    } catch (err) {
+      setError("Incorrect code. Please check your email.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+          <X size={24} />
+        </button>
+
+        {success ? (
+          <div className="text-center py-8">
+            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+              <Check size={32} />
+            </div>
+            <h3 className="text-xl font-heading font-bold text-slate-800">Unlocked!</h3>
+            <p className="text-slate-500">Welcome to Premium.</p>
+          </div>
+        ) : (
+          <>
+            <div className="text-center mb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <Star className="text-purple-500 fill-purple-500" size={32} />
+              </div>
+              <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">Unlock Premium</h3>
+              <p className="text-slate-500 text-sm">Use your email: <span className="font-bold text-purple-600">{userEmail}</span></p>
+            </div>
+
+            <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 mb-6 text-center">
+               <p className="text-[10px] text-amber-700 font-bold uppercase tracking-wide">⚠️ Important</p>
+               <p className="text-xs text-amber-800 leading-tight mt-1">Please use the same email address ({userEmail}) during checkout to ensure instant access.</p>
+            </div>
+
+            <div className="space-y-4">
+              <button 
+                onClick={() => window.open(APP_CONTENT.links.upgradePage, '_blank')}
+                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2"
+              >
+                Purchase Access <ExternalLink size={16} />
+              </button>
+
+              <div className="relative py-2">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-100"></div>
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-2 text-slate-400">Or enter code</span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="Enter Access Code" 
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-medium uppercase tracking-widest text-sm"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                  <button 
+                    onClick={handleRedeem}
+                    disabled={!code || loading}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 rounded-xl font-bold disabled:opacity-50"
+                  >
+                    {loading ? "..." : "Go"}
+                  </button>
+                </div>
+                {error && <p className="text-rose-500 text-xs mt-2 text-center">{error}</p>}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -970,7 +1106,6 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
   }, []);
 
   const filteredPosts = posts.filter(p => {
-    // Show all posts since everything is free now
     return true; 
   });
 
@@ -1002,6 +1137,9 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
       <div className="px-6 mt-8">
         <div className="flex justify-between items-end mb-2">
             <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
+            <div className="flex gap-2 text-xs font-bold text-purple-600">
+                <button onClick={() => setFilter('all')} className={filter === 'all' ? 'underline' : 'opacity-50'}>All</button>
+            </div>
         </div>
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {filteredPosts.map((post) => (
@@ -1074,7 +1212,6 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
 
 const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
-
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
   useEffect(() => {
@@ -1121,7 +1258,7 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
 
-  // Simple loading state to prevent white screen
+  // Safe fallback to prevent white screen
   if (!user) return <div className="min-h-screen flex items-center justify-center text-slate-400">Loading...</div>;
 
   return (
@@ -1185,6 +1322,8 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
+
+      <BackToTop />
     </div>
   );
 };
@@ -1192,9 +1331,10 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
 // --- MAIN APP ---
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [showBooking, setShowBooking] = useState(false);
   const [viewingPost, setViewingPost] = useState(null);
-  const { user, userData, loading, login, signup, logout, updateUser, toggleSavedPost } = useAuth();
+  const { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost } = useAuth();
   const { logs } = useTrackerData(user?.uid);
 
   const currentTheme = userData?.bgTheme && THEMES[userData.bgTheme] ? THEMES[userData.bgTheme] : THEMES.default;
@@ -1228,12 +1368,13 @@ export default function App() {
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
-        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
-        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
+        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
+        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
         
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
         {/* MODALS */}
+        <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} onRedeem={redeemCode} userEmail={user.email} />
         <BookingModal isOpen={showBooking} onClose={() => setShowBooking(false)} />
         <PostModal post={viewingPost} onClose={() => setViewingPost(null)} />
       </main>
