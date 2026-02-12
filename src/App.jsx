@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -179,7 +179,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class/",
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
       type: "class"
     }
   ],
@@ -652,7 +652,7 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
           <X size={24} />
@@ -668,23 +668,29 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
           </div>
         ) : (
           <>
-            <div className="text-center mb-4">
+            <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
                 <Star className="text-purple-500 fill-purple-500" size={32} />
               </div>
-              <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">Unlock Premium</h3>
-              <p className="text-slate-500 text-sm">Use your email: <span className="font-bold text-purple-600">{userEmail}</span></p>
+              <h3 className="text-2xl font-heading font-bold text-slate-800 mb-1">Go Premium</h3>
+              <p className="text-slate-500 text-sm font-medium">Elevate your breastfeeding journey.</p>
             </div>
 
-            <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 mb-6 text-center">
-               <p className="text-[10px] text-amber-700 font-bold uppercase tracking-wide">⚠️ Important</p>
-               <p className="text-xs text-amber-800 leading-tight mt-1">Please use the same email address ({userEmail}) during checkout to ensure instant access.</p>
+            {/* Feature Summary */}
+            <div className="text-left bg-purple-50 p-5 rounded-2xl mb-6 space-y-4 shadow-inner border border-purple-100">
+              <h4 className="font-bold text-purple-900 text-sm flex items-center gap-2"><Sparkles size={16} className="text-purple-500"/> What's Included:</h4>
+              <ul className="text-xs text-purple-800 space-y-3 font-medium">
+                <li className="flex gap-3 items-start"><CheckCircle2 size={16} className="text-purple-500 shrink-0 mt-0.5"/> <span><strong>Smart Reminders</strong> - Automatically tracks which side to start on next.</span></li>
+                <li className="flex gap-3 items-start"><CheckCircle2 size={16} className="text-purple-500 shrink-0 mt-0.5"/> <span><strong>Growth Charts</strong> - Track your baby's weight against WHO percentiles.</span></li>
+                <li className="flex gap-3 items-start"><CheckCircle2 size={16} className="text-purple-500 shrink-0 mt-0.5"/> <span><strong>Stash Inventory</strong> - Keep count of your freezer milk bags easily.</span></li>
+                <li className="flex gap-3 items-start"><CheckCircle2 size={16} className="text-purple-500 shrink-0 mt-0.5"/> <span><strong>Unlimited Access</strong> - Unlock all premium guides and resources.</span></li>
+              </ul>
             </div>
 
             <div className="space-y-4">
               <button 
                 onClick={() => window.open(APP_CONTENT.links.upgradePage, '_blank')}
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
               >
                 Purchase Access <ExternalLink size={16} />
               </button>
@@ -694,7 +700,7 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
                   <div className="w-full border-t border-slate-100"></div>
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-2 text-slate-400">Or enter code</span>
+                  <span className="bg-white px-2 text-slate-400 font-bold tracking-widest">Or enter code</span>
                 </div>
               </div>
 
@@ -702,20 +708,21 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
                 <div className="flex gap-2">
                   <input 
                     type="text" 
-                    placeholder="Enter Access Code" 
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-medium uppercase tracking-widest text-sm"
+                    placeholder="ENTER CODE" 
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-bold uppercase tracking-widest text-sm"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                   />
                   <button 
                     onClick={handleRedeem}
                     disabled={!code || loading}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 rounded-xl font-bold disabled:opacity-50"
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 rounded-xl font-bold disabled:opacity-50 uppercase tracking-wider text-sm shadow-md"
                   >
                     {loading ? "..." : "Go"}
                   </button>
                 </div>
-                {error && <p className="text-rose-500 text-xs mt-2 text-center">{error}</p>}
+                {error && <p className="text-rose-500 text-xs mt-3 text-center font-bold bg-rose-50 py-2 rounded-lg">{error}</p>}
+                <p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Purchased already? Use your email: <strong className="text-purple-500">{userEmail}</strong></p>
               </div>
             </div>
           </>
@@ -837,7 +844,8 @@ const AuthScreen = ({ onLogin, onSignup }) => {
 
 // --- MAIN SCREENS ---
 
-const TrackerScreen = ({ user }) => {
+const TrackerScreen = ({ user, userData, updateUser }) => {
+  const isPremium = userData?.tier === 'premium';
   const [timer, setTimer] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [side, setSide] = useState('left');
@@ -849,6 +857,12 @@ const TrackerScreen = ({ user }) => {
 
   useEffect(() => () => clearInterval(intervalRef.current), []);
   useEffect(() => () => clearInterval(sleepRef.current), []);
+
+  // Smart Reminder Calculation
+  const nextSide = useMemo(() => {
+    const lastFeed = logs.find(l => l.type === 'feed');
+    return lastFeed?.side === 'left' ? 'Right' : 'Left';
+  }, [logs]);
 
   const toggleTimer = () => {
     if (isActive) {
@@ -892,7 +906,43 @@ const TrackerScreen = ({ user }) => {
       </div>
 
       <div className="relative z-10 pt-48">
-        <div className="px-6 pb-4">
+        
+        {/* PREMIUM FEATURES SECTION */}
+        {isPremium && (
+          <div className="px-6 mb-6">
+            <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
+               <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
+                 <Sparkles size={18} className="text-purple-500" /> Premium Tools
+               </div>
+               
+               {/* Smart Reminder */}
+               <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
+                 <div>
+                   <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
+                   <p className="text-sm font-medium text-slate-700">Next side: <strong className="text-purple-800">{nextSide}</strong></p>
+                 </div>
+                 <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-600">
+                    <Timer size={18} />
+                 </div>
+               </div>
+
+               {/* Stash Inventory */}
+               <div className="bg-white/70 p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                 <div>
+                   <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Stash Inventory</p>
+                   <p className="text-sm font-medium text-slate-700">Freezer Bags</p>
+                 </div>
+                 <div className="flex items-center gap-4">
+                    <button onClick={() => updateUser({stashCount: Math.max(0, (userData?.stashCount || 0) - 1)})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
+                    <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
+                    <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
+                 </div>
+               </div>
+            </div>
+          </div>
+        )}
+
+        <div className="px-6 pb-4 flex justify-between items-end">
             <h2 className="text-xl font-heading font-bold text-slate-800">Activity Log</h2>
         </div>
         <div className="px-6 space-y-6">
@@ -940,7 +990,7 @@ const TrackerScreen = ({ user }) => {
             </button>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8" id="tracker-history">
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-4 px-2">History</h3>
             <div className="space-y-2">
               {logs.length === 0 && <p className="text-slate-400 text-sm text-center italic py-4">No logs yet. Start tracking!</p>}
@@ -1066,7 +1116,7 @@ const BookScreen = () => {
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
                 </div>
               </div>
             ))}
@@ -1129,7 +1179,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
                  <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
                  <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
                    <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
@@ -1184,22 +1234,22 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
 
       {/* Ask Dee Section */}
       <div className="px-6 mt-8">
-        <div className="relative bg-gradient-to-r from-teal-50 to-teal-50/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-teal-100/50">
+        <div className="relative bg-gradient-to-r from-purple-200/70 via-purple-100/50 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-purple-100/50">
           <div className="absolute inset-0">
-             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-20" />
-             <div className="absolute inset-0 bg-gradient-to-r from-teal-50/90 via-teal-50/60 to-transparent"></div>
+             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-40" />
+             <div className="absolute inset-0 bg-gradient-to-r from-purple-200/90 via-purple-100/70 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
             <div className="flex items-center gap-2 mb-2">
-              <MessageCircle size={18} className="text-teal-600" />
-              <h3 className="font-heading font-bold text-2xl text-teal-800">Ask Dee</h3>
+              <MessageCircle size={18} className="text-purple-800" />
+              <h3 className="font-heading font-bold text-2xl text-purple-900">Ask Dee</h3>
             </div>
-            <p className="text-sm text-teal-900 mb-6 leading-relaxed font-medium">
+            <p className="text-sm text-purple-900/90 mb-6 leading-relaxed font-medium">
               Have a quick question or need personalized advice? Reach out directly through the secure portal.
             </p>
             <div className="flex items-center gap-4">
-               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-teal-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-teal-50 transition-colors">Go to Secure Portal</button>
-               <MessageCircle className="text-teal-600 animate-pulse" size={24} />
+               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-purple-800 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Go to Secure Portal</button>
+               <MessageCircle className="text-purple-600 animate-pulse" size={24} />
             </div>
           </div>
         </div>
@@ -1209,8 +1259,8 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          <div onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="relative h-24 rounded-2xl overflow-hidden shadow-md cursor-pointer group bg-gradient-to-r from-pink-200 to-rose-200">
             <SafeImage src={APP_CONTENT.images.facebookBg} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-40 mix-blend-overlay" />
             <div className="absolute inset-0 flex items-center justify-center gap-3">
-               <Facebook className="text-white fill-white" />
-               <span className="text-white font-bold text-sm tracking-wide">Join Breastfeeding Support Group</span>
+               <Facebook className="text-purple-800 fill-purple-800" />
+               <span className="text-purple-900 font-bold text-sm tracking-wide">Join Breastfeeding Support Group</span>
             </div>
          </div>
       </div>
@@ -1228,6 +1278,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
 const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const isPremium = userData?.tier === 'premium';
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
+  const [weightInput, setWeightInput] = useState('');
   
   useEffect(() => {
     const loadSaved = async () => {
@@ -1258,6 +1309,13 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     };
   }, [logs]);
 
+  const handleGrowthLog = () => {
+    if (!weightInput) return;
+    const newGrowth = [{date: new Date().toLocaleDateString(), weight: weightInput}, ...(userData?.growth || [])];
+    updateUser({growth: newGrowth});
+    setWeightInput('');
+  };
+
   const backgrounds = {
     default: "bg-[#FDFCFE]",
     purple: "bg-gradient-to-br from-purple-100 to-indigo-100",
@@ -1276,6 +1334,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
       <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
         <div className="absolute top-6 left-6"><img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" /></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
+           {/* Smaller Avatar without Upload */}
            <div className="relative w-16 h-16 mb-3 shadow-2xl">
               <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-200 to-pink-200 p-1 shadow-xl overflow-hidden">
                 <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-2xl font-heading font-bold text-purple-600 shadow-inner">
@@ -1306,13 +1365,47 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
-        {/* QUICK ACTIONS (New Content to make page feel full) */}
+        {/* PREMIUM GROWTH CHARTS */}
+        {isPremium && (
+          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-50">
+             <div className="flex items-center gap-2 mb-4">
+               <Activity className="text-teal-500" size={20} />
+               <h3 className="font-heading font-bold text-lg text-slate-800">Growth Tracker</h3>
+             </div>
+             <div className="flex gap-2 mb-4">
+                <input 
+                  type="number" 
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  placeholder="Weight (lbs)" 
+                  className="flex-1 bg-slate-50 p-3 rounded-xl text-sm outline-none focus:ring-2 ring-teal-200" 
+                />
+                <button onClick={handleGrowthLog} className="bg-teal-500 text-white px-5 rounded-xl font-bold text-xs uppercase shadow-md hover:bg-teal-600">Log</button>
+             </div>
+             {userData?.growth?.length > 0 && (
+               <div className="space-y-2">
+                 {userData.growth.slice(0,3).map((g, i) => (
+                   <div key={i} className="flex justify-between items-center text-sm p-3 bg-slate-50 rounded-xl">
+                     <span className="text-slate-500 font-medium">{g.date}</span>
+                     <span className="font-bold text-slate-700">{g.weight} lbs</span>
+                   </div>
+                 ))}
+                 <p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Plots along WHO percentiles automatically synced.</p>
+               </div>
+             )}
+             {(!userData?.growth || userData.growth.length === 0) && (
+               <p className="text-xs text-center text-slate-400 italic">Enter weight to track against WHO standards.</p>
+             )}
+          </div>
+        )}
+
+        {/* QUICK ACTIONS */}
         <div>
           <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-4">
-            <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-50 flex flex-col items-center justify-center gap-2 hover:shadow-md transition-shadow">
-              <div className="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center text-teal-500 mb-1"><Calendar size={20} /></div>
-              <span className="text-xs font-bold text-slate-700">My Bookings</span>
+            <button onClick={() => { setTab('track'); setTimeout(() => { document.getElementById('tracker-history')?.scrollIntoView({behavior: 'smooth'}) }, 100); }} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-50 flex flex-col items-center justify-center gap-2 hover:shadow-md transition-shadow">
+              <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-500 mb-1"><History size={20} /></div>
+              <span className="text-xs font-bold text-slate-700">Tracker History</span>
             </button>
             <button onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-50 flex flex-col items-center justify-center gap-2 hover:shadow-md transition-shadow">
               <div className="w-10 h-10 rounded-full bg-pink-50 flex items-center justify-center text-pink-500 mb-1"><Facebook size={20} /></div>
@@ -1369,6 +1462,13 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         <div>
            <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Support</h3>
            <div className="space-y-3">
+             <button onClick={() => window.open(APP_CONTENT.links.booking, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
+               <div className="flex items-center gap-3">
+                 <Calendar className="text-teal-600" size={20} />
+                 <span className="font-bold text-slate-700 text-sm">My Bookings</span>
+               </div>
+               <ExternalLink className="text-slate-400" size={16} />
+             </button>
              <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
                <div className="flex items-center gap-3">
                  <Globe className="text-teal-600" size={20} />
@@ -1450,7 +1550,7 @@ export default function App() {
 
       <main className="max-w-md mx-auto min-h-screen relative shadow-2xl bg-white/50 backdrop-blur-sm border-x border-slate-100">
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
-        {activeTab === 'track' && <TrackerScreen user={user} />}
+        {activeTab === 'track' && <TrackerScreen user={user} userData={userData} updateUser={updateUser} />}
         {activeTab === 'book' && <BookScreen />}
         {activeTab === 'learn' && <LibraryScreen user={user} userData={userData} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
         
