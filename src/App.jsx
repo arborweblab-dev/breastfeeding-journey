@@ -260,7 +260,7 @@ const useAuth = () => {
   useEffect(() => {
     const cachedTier = localStorage.getItem('lotus_tier');
     if (cachedTier) {
-      setUserData(prev => ({ ...prev, tier: cachedTier }));
+      setUserData(prev => ({ ...(prev || {}), tier: cachedTier }));
     }
   }, []);
 
@@ -357,10 +357,10 @@ const useAuth = () => {
       if (userData) setUserData(prev => ({ ...prev, tier: 'premium' }));
       else setUserData({ tier: 'premium' }); 
       
-      // Then try DB
+      // Then try DB using setDoc with merge to ensure it never fails due to missing document
       if (user) {
          const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
-         await updateDoc(userRef, { tier: 'premium' });
+         await setDoc(userRef, { tier: 'premium' }, { merge: true });
       }
       return true;
     } else {
@@ -1078,6 +1078,7 @@ const BookScreen = () => {
 };
 
 const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+  const isPremium = userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
@@ -1095,7 +1096,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
           content: post.content.rendered,
           image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
           link: post.link,
-          locked: false 
+          locked: post.acf?.content_tier === 'premium' 
         }));
         setPosts(loadedPosts);
       } catch (e) {
@@ -1109,7 +1110,10 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
   }, []);
 
   const filteredPosts = posts.filter(p => {
-    return true; 
+    if (filter === 'all') return true;
+    if (filter === 'basic') return !p.locked;
+    if (filter === 'premium') return p.locked;
+    return true;
   });
 
   return (
@@ -1142,6 +1146,8 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
             <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
             <div className="flex gap-2 text-xs font-bold text-purple-600">
                 <button onClick={() => setFilter('all')} className={filter === 'all' ? 'underline' : 'opacity-50'}>All</button>
+                <button onClick={() => setFilter('basic')} className={filter === 'basic' ? 'underline' : 'opacity-50'}>Free</button>
+                <button onClick={() => setFilter('premium')} className={filter === 'premium' ? 'underline' : 'opacity-50'}>Prem</button>
             </div>
         </div>
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
@@ -1150,10 +1156,16 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
                 <div className="w-full h-32 rounded-2xl overflow-hidden shrink-0">
                 <SafeImage src={post.image} className="w-full h-full object-cover" />
                 </div>
-                <div className="flex-1" onClick={() => setViewingPost(post)}>
+                <div className="flex-1" onClick={() => {
+                if (post.locked && !isPremium) triggerUpgrade();
+                else setViewingPost(post);
+                }}>
                 <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2 line-clamp-2">{post.title}</h4>
                 <div className="flex justify-between items-center mt-2">
                     <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
+                    {post.locked && !isPremium && (
+                    <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
+                    )}
                 </div>
                 </div>
                 <button 
@@ -1254,8 +1266,10 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
 
-  // Safe fallback to prevent white screen
-  if (!user) return <div className="min-h-screen flex items-center justify-center text-slate-400">Loading Profile...</div>; 
+  // Prevent crash if user data is missing (this stops the white screen!)
+  if (!user || !userData) {
+    return <div className="min-h-screen flex items-center justify-center text-purple-400 font-bold">Loading Profile Data...</div>;
+  }
 
   return (
     <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
@@ -1438,8 +1452,10 @@ export default function App() {
         {activeTab === 'home' && <HomeScreen user={user} setTab={setActiveTab} setShowBooking={setShowBooking} />}
         {activeTab === 'track' && <TrackerScreen user={user} />}
         {activeTab === 'book' && <BookScreen />}
-        {activeTab === 'learn' && <LibraryScreen user={{...user, userData}} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
-        {activeTab === 'profile' && <ProfileScreen user={{...user, userData}} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
+        {activeTab === 'learn' && <LibraryScreen user={user} userData={userData} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
+        
+        {/* FIX: PASSING USERDATA PROPERLY */}
+        {activeTab === 'profile' && <ProfileScreen user={user} userData={userData} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
         
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
