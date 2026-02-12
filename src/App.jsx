@@ -260,18 +260,19 @@ const useAuth = () => {
         setUser(currentUser);
         if (currentUser) {
           const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+          
           try {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
               setUserData(snap.data());
             } else {
-              const defaultData = { bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 };
+              const defaultData = { bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] };
               await setDoc(userRef, defaultData);
               setUserData(defaultData);
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
-            setUserData({ bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0 });
+            setUserData({ bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] });
           }
         } else {
           setUserData(null);
@@ -306,7 +307,7 @@ const useAuth = () => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main');
-    await setDoc(userRef, { bgTheme: 'default', name: name, savedPosts: [], journeyProgress: 0 });
+    await setDoc(userRef, { bgTheme: 'default', name: name, savedPosts: [] });
   };
 
   const logout = async () => {
@@ -527,6 +528,8 @@ const PostModal = ({ post, onClose }) => {
           prose-li:marker:text-purple-400"
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
+        
+        {/* CTA at Bottom */}
         <div className="mt-12 bg-purple-50 p-6 rounded-3xl border border-purple-100 text-center">
           <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
           <p className="text-sm text-slate-500 mb-4">Book a consultation or class with Dee today.</p>
@@ -967,10 +970,8 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
   }, []);
 
   const filteredPosts = posts.filter(p => {
-    if (filter === 'all') return true;
-    if (filter === 'basic') return !p.locked;
-    if (filter === 'premium') return p.locked;
-    return true;
+    // Show all posts since everything is free now
+    return true; 
   });
 
   return (
@@ -1001,9 +1002,6 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
       <div className="px-6 mt-8">
         <div className="flex justify-between items-end mb-2">
             <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
-            <div className="flex gap-2 text-xs font-bold text-purple-600">
-                <button onClick={() => setFilter('all')} className={filter === 'all' ? 'underline' : 'opacity-50'}>All</button>
-            </div>
         </div>
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {filteredPosts.map((post) => (
@@ -1076,21 +1074,6 @@ const LibraryScreen = ({ user, userData, setViewingPost, toggleSavedPost, savedP
 
 const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
   const fileInputRef = useRef(null);
-  
-  // Local state for smooth slider
-  const [progress, setProgress] = useState(userData?.journeyProgress || 0);
-
-  // Debounced save for slider - FIXED LOOP
-  useEffect(() => {
-    if (!userData) return;
-    const timer = setTimeout(() => {
-        // Only update if value actually changed and data is loaded
-        if (progress !== userData.journeyProgress) {
-            updateUser({ journeyProgress: progress });
-        }
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [progress, userData]); // Added userData to deps
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1130,11 +1113,6 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
     }
   };
 
-  const handleProgressUpdate = (val) => {
-    // Optimistic update for UI smoothness
-    setProgress(Number(val));
-  };
-
   const backgrounds = {
     default: "bg-[#FDFCFE]",
     purple: "bg-gradient-to-br from-purple-100 to-indigo-100",
@@ -1143,8 +1121,8 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
 
-  // Safety check for rendering to prevent white screen
-  if (!user || !userData) return <div className="min-h-screen flex items-center justify-center text-slate-400">Loading Profile...</div>; 
+  // Simple loading state to prevent white screen
+  if (!user) return <div className="min-h-screen flex items-center justify-center text-slate-400">Loading...</div>;
 
   return (
     <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
@@ -1164,22 +1142,6 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
       </SlideshowHeader>
 
       <div className="px-6 mt-6 space-y-6">
-
-        {/* Progress Bar */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-50">
-          <div className="flex justify-between items-end mb-2">
-            <h3 className="font-bold text-slate-700 text-sm">My Breastfeeding Goal</h3>
-            <span className="text-xs font-bold text-purple-600">{progress} Months</span>
-          </div>
-          <input 
-            type="range" 
-            min="0" max="24" 
-            value={progress} 
-            onChange={(e) => handleProgressUpdate(e.target.value)}
-            className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-purple-500"
-          />
-          <p className="text-center text-xs text-slate-400 mt-2 italic">"Set your personal breastfeeding duration goal."</p>
-        </div>
 
         {/* Summary Report */}
         {logs.length > 0 && (
@@ -1223,8 +1185,6 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
 
         <button onClick={logout} className="w-full py-4 text-rose-400 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 rounded-xl transition-colors">Sign Out</button>
       </div>
-
-      <BackToTop />
     </div>
   );
 };
