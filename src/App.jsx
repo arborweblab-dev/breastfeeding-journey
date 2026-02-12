@@ -1080,7 +1080,7 @@ const ProfileScreen = ({ user, userData, logout, updateUser, setTab, savedPosts,
   // Local state for smooth slider
   const [progress, setProgress] = useState(userData?.journeyProgress || 0);
 
-  // Debounced save for slider
+  // Debounced save for slider - FIXED LOOP
   useEffect(() => {
     if (!userData) return;
     const timer = setTimeout(() => {
