@@ -235,15 +235,7 @@ const THEMES = {
   },
 };
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBtazeHCh20SK3fonwEU1J8DfM7JX1bi8w",
-  authDomain: "breastfeeding-journey.firebaseapp.com",
-  projectId: "breastfeeding-journey",
-  storageBucket: "breastfeeding-journey.firebasestorage.app",
-  messagingSenderId: "733575858986",
-  appId: "1:733575858986:web:813578e79f620a4788ac53"
-};
-
+const firebaseConfig = JSON.parse(__firebase_config);
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -1153,26 +1145,26 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
              {!isPremium && <Lock size={16} className="text-purple-400" />}
           </div>
           <div className="grid grid-cols-2 gap-3 mb-8">
-                 {/* Pump */}
-                 <button onClick={() => handlePremiumFeature('pump')} className="bg-teal-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-teal-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 shadow-sm"><Activity size={20}/></div>
-                    <span className="text-xs font-bold text-teal-800">Pump Log</span>
-                 </button>
-                 {/* Bottle */}
-                 <button onClick={() => handlePremiumFeature('bottle')} className="bg-blue-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-blue-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm"><Milk size={20}/></div>
-                    <span className="text-xs font-bold text-blue-800">Bottle Feed</span>
-                 </button>
-                 {/* Solids */}
-                 <button onClick={() => handlePremiumFeature('solids')} className="bg-orange-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-orange-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-orange-600 shadow-sm"><Utensils size={20}/></div>
-                    <span className="text-xs font-bold text-orange-800">Solids</span>
-                 </button>
-                 {/* Mood */}
-                 <button onClick={() => handlePremiumFeature('mood')} className="bg-pink-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-pink-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-pink-600 shadow-sm"><Smile size={20}/></div>
-                    <span className="text-xs font-bold text-pink-800">Baby Mood</span>
-                 </button>
+                  {/* Pump */}
+                  <button onClick={() => handlePremiumFeature('pump')} className="bg-teal-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-teal-100 shadow-sm hover:shadow-md transition-all">
+                     <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 shadow-sm"><Activity size={20}/></div>
+                     <span className="text-xs font-bold text-teal-800">Pump Log</span>
+                  </button>
+                  {/* Bottle */}
+                  <button onClick={() => handlePremiumFeature('bottle')} className="bg-blue-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-blue-100 shadow-sm hover:shadow-md transition-all">
+                     <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm"><Milk size={20}/></div>
+                     <span className="text-xs font-bold text-blue-800">Bottle Feed</span>
+                  </button>
+                  {/* Solids */}
+                  <button onClick={() => handlePremiumFeature('solids')} className="bg-orange-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-orange-100 shadow-sm hover:shadow-md transition-all">
+                     <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-orange-600 shadow-sm"><Utensils size={20}/></div>
+                     <span className="text-xs font-bold text-orange-800">Solids</span>
+                  </button>
+                  {/* Mood */}
+                  <button onClick={() => handlePremiumFeature('mood')} className="bg-pink-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-pink-100 shadow-sm hover:shadow-md transition-all">
+                     <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-pink-600 shadow-sm"><Smile size={20}/></div>
+                     <span className="text-xs font-bold text-pink-800">Baby Mood</span>
+                  </button>
             </div>
             
             {/* Tummy Time Widget */}
@@ -1236,7 +1228,8 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                       <Lock size={16} /> View Full History (Premium)
                   </button>
             )}
-        </div>
+            </div>
+          </div>
         </div>
       </div>
 
