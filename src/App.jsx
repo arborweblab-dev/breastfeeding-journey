@@ -397,6 +397,28 @@ const useTrackerData = (userId) => {
   return { logs, addLog };
 };
 
+const useJournalData = (userId) => {
+  const [entries, setEntries] = useState([]);
+  useEffect(() => {
+    if (!userId) { setEntries([]); return; }
+    const q = query(collection(db, 'artifacts', appId, 'users', userId, 'journal'), orderBy('timestamp', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setEntries(data);
+    }, (err) => console.log("Journal sync error:", err));
+    return () => unsubscribe();
+  }, [userId]);
+
+  const addEntry = async (text) => {
+    if (!userId) return;
+    await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'journal'), {
+      timestamp: new Date().toISOString(),
+      text
+    });
+  };
+  return { entries, addEntry };
+};
+
 // --- COMPONENTS ---
 
 const SafeImage = ({ src, className }) => {
@@ -670,6 +692,26 @@ const BookingModal = ({ isOpen, onClose }) => {
              <ChevronRight className="text-white/80" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+};
+
+const JournalModal = ({ isOpen, onClose, addEntry }) => {
+  const [text, setText] = useState("");
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
+        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4">Journal Entry</h3>
+        <textarea 
+          className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" 
+          placeholder="How are you feeling today?" 
+          value={text} 
+          onChange={(e) => setText(e.target.value)} 
+        />
+        <button onClick={() => { addEntry(text); setText(""); onClose(); }} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl">Save Entry</button>
       </div>
     </div>
   );
@@ -1490,6 +1532,10 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     return () => clearTimeout(timer);
   }, [progress, userData]); // Added userData to deps
 
+  // Handle journal entry
+  const { entries, addEntry } = useJournalData(user?.uid);
+  const [showJournal, setShowJournal] = useState(false);
+
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
   useEffect(() => {
@@ -1568,7 +1614,9 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
            </div>
            <h2 className="text-2xl font-heading font-bold">{user?.displayName || 'Mama'}</h2>
            <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
-           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium Account' : 'Free Account'}</span>
+           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/40 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">
+             {isPremium ? 'Premium Account' : 'Free Account'}
+           </span>
         </div>
       </SlideshowHeader>
 
@@ -1752,6 +1800,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         </button>
       </div>
 
+      <JournalModal isOpen={showJournal} onClose={() => setShowJournal(false)} addEntry={addEntry} />
       <BackToTop />
     </div>
   );
