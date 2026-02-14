@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity, FileText, Download, Snowflake, Utensils, Smile, Meh, Frown, Coffee
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity, FileText, Download, Snowflake, Utensils, Smile, Meh
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -180,7 +180,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", // Updated Link
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", 
       type: "class"
     }
   ],
@@ -1389,7 +1389,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
             {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
                  <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
                  <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
                    <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
@@ -1447,7 +1447,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
         <div className="relative bg-gradient-to-r from-purple-200/90 via-purple-100/60 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-purple-100/50">
           <div className="absolute inset-0">
              <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-60" />
-             <div className="absolute inset-0 bg-gradient-to-r from-purple-200/90 via-purple-100/70 to-transparent"></div>
+             <div className="absolute inset-0 bg-gradient-to-r from-purple-100/90 via-purple-50/70 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
             <div className="flex items-center gap-2 mb-2">
@@ -1532,10 +1532,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     return () => clearTimeout(timer);
   }, [progress, userData]); // Added userData to deps
 
-  // Handle journal entry
-  const { entries, addEntry } = useJournalData(user?.uid);
-  const [showJournal, setShowJournal] = useState(false);
-
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
   useEffect(() => {
@@ -1614,7 +1610,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
            </div>
            <h2 className="text-2xl font-heading font-bold">{user?.displayName || 'Mama'}</h2>
            <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
-           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/40 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">
+           <span className="mt-2 px-4 py-1 bg-white/20 backdrop-blur border border-white/40 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">
              {isPremium ? 'Premium Account' : 'Free Account'}
            </span>
         </div>
@@ -1800,7 +1796,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         </button>
       </div>
 
-      <JournalModal isOpen={showJournal} onClose={() => setShowJournal(false)} addEntry={addEntry} />
       <BackToTop />
     </div>
   );
