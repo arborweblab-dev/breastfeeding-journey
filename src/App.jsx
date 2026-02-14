@@ -180,7 +180,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", 
       type: "class"
     }
   ],
@@ -276,6 +276,7 @@ const useAuth = () => {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
               const data = snap.data();
+              // Sync local storage if needed
               if (data.tier) localStorage.setItem('lotus_tier', data.tier);
               setUserData(data);
             } else {
@@ -285,6 +286,7 @@ const useAuth = () => {
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
+            // Don't overwrite if we have local cache
             setUserData(prev => prev || { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0, stashCount: 0 });
           }
         } else {
@@ -333,7 +335,7 @@ const useAuth = () => {
 
   const updateUser = async (updates) => {
     if (!user) return;
-    setUserData(prev => ({...prev, ...updates}));
+    setUserData(prev => ({...prev, ...updates})); // Optimistic update
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
@@ -349,10 +351,12 @@ const useAuth = () => {
 
   const redeemCode = async (code) => {
     if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
+      // Instant Update via LocalStorage/State first
       localStorage.setItem('lotus_tier', 'premium');
       if (userData) setUserData(prev => ({ ...prev, tier: 'premium' }));
       else setUserData({ tier: 'premium' }); 
       
+      // Then try DB using setDoc with merge to ensure it never fails due to missing document
       if (user) {
          const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
          await setDoc(userRef, { tier: 'premium' }, { merge: true });
@@ -363,7 +367,7 @@ const useAuth = () => {
     }
   };
 
-  return { user, userData, loading, login, signup, logout, updateUser, toggleSavedPost, redeemCode };
+  return { user, userData, loading, login, signup, logout, redeemCode, updateUser, toggleSavedPost };
 };
 
 const useTrackerData = (userId) => {
@@ -391,6 +395,28 @@ const useTrackerData = (userId) => {
   };
 
   return { logs, addLog };
+};
+
+const useJournalData = (userId) => {
+  const [entries, setEntries] = useState([]);
+  useEffect(() => {
+    if (!userId) { setEntries([]); return; }
+    const q = query(collection(db, 'artifacts', appId, 'users', userId, 'journal'), orderBy('timestamp', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setEntries(data);
+    }, (err) => console.log("Journal sync error:", err));
+    return () => unsubscribe();
+  }, [userId]);
+
+  const addEntry = async (text) => {
+    if (!userId) return;
+    await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'journal'), {
+      timestamp: new Date().toISOString(),
+      text
+    });
+  };
+  return { entries, addEntry };
 };
 
 // --- COMPONENTS ---
@@ -530,8 +556,9 @@ const FAQAccordion = () => {
     );
 };
 
+
 // --- MODALS ---
-// Tracker Modal for various input types
+
 const TrackerModal = ({ isOpen, onClose, type, addLog }) => {
     const [formData, setFormData] = useState({});
     
@@ -631,12 +658,60 @@ const BookingModal = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in zoom-in-95 duration-300">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+          <X size={24} />
+        </button>
         <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 text-center">Start Your Journey</h3>
+        
         <div className="space-y-3">
-          <button onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')} className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"><div className="flex items-center gap-3"><div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div><div className="text-left"><span className="block font-bold text-sm">Consultations</span><span className="text-[10px] opacity-90">In-home & Virtual</span></div></div><ChevronRight className="text-white/80" /></button>
-          <button onClick={() => window.open(APP_CONTENT.links.classesPage, '_blank')} className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"><div className="flex items-center gap-3"><div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div><div className="text-left"><span className="block font-bold text-sm">Virtual Classes</span><span className="text-[10px] opacity-90">Prenatal & Postpartum</span></div></div><ChevronRight className="text-white/80" /></button>
+          <button 
+            onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')}
+            className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"
+          >
+             <div className="flex items-center gap-3">
+               <div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div>
+               <div className="text-left">
+                 <span className="block font-bold text-sm">Consultations</span>
+                 <span className="text-[10px] opacity-90">In-home & Virtual</span>
+               </div>
+             </div>
+             <ChevronRight className="text-white/80" />
+          </button>
+          
+          <button 
+            onClick={() => window.open(APP_CONTENT.links.classesPage, '_blank')}
+            className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"
+          >
+             <div className="flex items-center gap-3">
+               <div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div>
+               <div className="text-left">
+                 <span className="block font-bold text-sm">Virtual Classes</span>
+                 <span className="text-[10px] opacity-90">Prenatal & Postpartum</span>
+               </div>
+             </div>
+             <ChevronRight className="text-white/80" />
+          </button>
         </div>
+      </div>
+    </div>
+  );
+};
+
+const JournalModal = ({ isOpen, onClose, addEntry }) => {
+  const [text, setText] = useState("");
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
+        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4">Journal Entry</h3>
+        <textarea 
+          className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" 
+          placeholder="How are you feeling today?" 
+          value={text} 
+          onChange={(e) => setText(e.target.value)} 
+        />
+        <button onClick={() => { addEntry(text); setText(""); onClose(); }} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl">Save Entry</button>
       </div>
     </div>
   );
@@ -647,21 +722,53 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+
   if (!isOpen) return null;
+
   const handleRedeem = async () => {
-    setLoading(true); setError('');
-    try { await onRedeem(code); setSuccess(true); setTimeout(() => { onClose(); setSuccess(false); setCode(''); }, 1500); } 
-    catch (err) { setError("Incorrect code. Please check your email."); } finally { setLoading(false); }
+    setLoading(true);
+    setError('');
+    try {
+      await onRedeem(code);
+      setSuccess(true);
+      setTimeout(() => {
+        onClose();
+        setSuccess(false);
+        setCode('');
+      }, 1500);
+    } catch (err) {
+      setError("Incorrect code. Please check your email.");
+    } finally {
+      setLoading(false);
+    }
   };
+
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+          <X size={24} />
+        </button>
+
         {success ? (
-          <div className="text-center py-8"><div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce"><Check size={32} /></div><h3 className="text-xl font-heading font-bold text-slate-800">Unlocked!</h3><p className="text-slate-500">Welcome to Premium.</p></div>
+          <div className="text-center py-8">
+            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+              <Check size={32} />
+            </div>
+            <h3 className="text-xl font-heading font-bold text-slate-800">Unlocked!</h3>
+            <p className="text-slate-500">Welcome to Premium.</p>
+          </div>
         ) : (
           <>
-            <div className="text-center mb-6"><div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner"><Star className="text-purple-500 fill-purple-500" size={32} /></div><h3 className="text-2xl font-heading font-bold text-slate-800 mb-1">Go Premium</h3><p className="text-slate-500 text-sm font-medium">Elevate your breastfeeding journey.</p></div>
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <Star className="text-purple-500 fill-purple-500" size={32} />
+              </div>
+              <h3 className="text-2xl font-heading font-bold text-slate-800 mb-1">Go Premium</h3>
+              <p className="text-slate-500 text-sm font-medium">Elevate your breastfeeding journey.</p>
+            </div>
+
+            {/* Feature Summary */}
             <div className="text-left bg-purple-50 p-5 rounded-2xl mb-6 space-y-4 shadow-inner border border-purple-100">
               <h4 className="font-bold text-purple-900 text-sm flex items-center gap-2"><Sparkles size={16} className="text-purple-500"/> What's Included:</h4>
               <ul className="text-xs text-purple-800 space-y-3 font-medium">
@@ -671,10 +778,44 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
                 <li className="flex gap-3 items-start"><CheckCircle2 size={16} className="text-purple-500 shrink-0 mt-0.5"/> <span><strong>Premium Resources & Blogs</strong></span></li>
               </ul>
             </div>
+
             <div className="space-y-4">
-              <button onClick={() => window.open(APP_CONTENT.links.upgradePage, '_blank')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 uppercase tracking-wide text-sm">Purchase Access <ExternalLink size={16} /></button>
-              <div className="relative py-2"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-100"></div></div><div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-slate-400 font-bold tracking-widest">Or enter code</span></div></div>
-              <div><div className="flex gap-2"><input type="text" placeholder="ENTER CODE" className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-bold uppercase tracking-widest text-sm" value={code} onChange={(e) => setCode(e.target.value)} /><button onClick={handleRedeem} disabled={!code || loading} className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 rounded-xl font-bold disabled:opacity-50 uppercase tracking-wider text-sm shadow-md">{loading ? "..." : "Go"}</button></div>{error && <p className="text-rose-500 text-xs mt-3 text-center font-bold bg-rose-50 py-2 rounded-lg">{error}</p>}<p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Purchased already? Use your email: <strong className="text-purple-500">{userEmail}</strong></p></div>
+              <button 
+                onClick={() => window.open(APP_CONTENT.links.upgradePage, '_blank')}
+                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
+              >
+                Purchase Access <ExternalLink size={16} />
+              </button>
+
+              <div className="relative py-2">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-100"></div>
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-2 text-slate-400 font-bold tracking-widest">Or enter code</span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="ENTER CODE" 
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-bold uppercase tracking-widest text-sm"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                  <button 
+                    onClick={handleRedeem}
+                    disabled={!code || loading}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 rounded-xl font-bold disabled:opacity-50 uppercase tracking-wider text-sm shadow-md"
+                  >
+                    {loading ? "..." : "Go"}
+                  </button>
+                </div>
+                {error && <p className="text-rose-500 text-xs mt-3 text-center font-bold bg-rose-50 py-2 rounded-lg">{error}</p>}
+                <p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Purchased already? Use your email: <strong className="text-purple-500">{userEmail}</strong></p>
+              </div>
             </div>
           </>
         )}
@@ -693,29 +834,101 @@ const AuthScreen = ({ onLogin, onSignup }) => {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
   const handleSubmit = async (e) => {
-    e.preventDefault(); setError('');
-    if (!isLogin && password !== confirmPassword) { setError("Passwords do not match"); return; }
+    e.preventDefault();
+    setError('');
+    if (!isLogin && password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
     setIsLoading(true);
-    try { if (isLogin) await onLogin(email, password); else { if (!name) throw new Error("Name is required"); await onSignup(name, email, password); } } 
-    catch (err) { setError(err.message); } finally { setIsLoading(false); }
+    try {
+      if (isLogin) {
+        await onLogin(email, password);
+      } else {
+        if (!name) throw new Error("Name is required");
+        await onSignup(name, email, password);
+      }
+    } catch (err) {
+      let msg = err.message;
+      if (msg.includes("auth/email-already-in-use")) msg = "Email already registered";
+      if (msg.includes("auth/invalid-email")) msg = "Invalid email address";
+      if (msg.includes("auth/weak-password")) msg = "Password should be at least 6 characters";
+      if (msg.includes("auth/wrong-password") || msg.includes("auth/user-not-found") || msg.includes("auth/invalid-credential")) msg = "Invalid email or password";
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
       <div className="absolute top-10 left-10 text-purple-200 animate-pulse"><Sparkles size={40} /></div>
+
       <div className="relative z-10 w-full max-w-sm">
-        <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-purple-100 mx-auto"><img src={APP_CONTENT.brand.logo} alt="Logo" className="w-16 h-16 object-contain" /></div>
-        <h1 className="text-3xl font-heading font-bold text-slate-800 mb-2">{isLogin ? "Welcome Back" : "Start Your Journey"}</h1>
-        <p className="text-slate-500 mb-8 font-medium">{isLogin ? "Sign in to access your dashboard" : "Create an account to track your progress"}</p>
+        <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-purple-100 mx-auto">
+          <img src={APP_CONTENT.brand.logo} alt="Logo" className="w-16 h-16 object-contain" />
+        </div>
+        
+        <h1 className="text-3xl font-heading font-bold text-slate-800 mb-2">
+          {isLogin ? "Welcome Back" : "Start Your Journey"}
+        </h1>
+        <p className="text-slate-500 mb-8 font-medium">
+          {isLogin ? "Sign in to access your dashboard" : "Create an account to track your progress"}
+        </p>
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors"><User size={20} className="text-purple-300" /><input type="text" placeholder="First Name" className="bg-transparent w-full outline-none text-slate-700" value={name} onChange={(e) => setName(e.target.value)} /></div>}
-          <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors"><Mail size={20} className="text-purple-300" /><input type="email" placeholder="Email Address" className="bg-transparent w-full outline-none text-slate-700" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-          <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors relative"><Key size={20} className="text-purple-300" /><input type={showPassword ? "text" : "password"} placeholder="Password" className="bg-transparent w-full outline-none text-slate-700 pr-8" value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 text-purple-300 hover:text-purple-500">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
-          {!isLogin && <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors"><Key size={20} className="text-purple-300" /><input type={showPassword ? "text" : "password"} placeholder="Confirm Password" className="bg-transparent w-full outline-none text-slate-700" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></div>}
+          {!isLogin && (
+            <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors">
+              <User size={20} className="text-purple-300" />
+              <input type="text" placeholder="First Name" className="bg-transparent w-full outline-none text-slate-700" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+          )}
+          <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors">
+            <Mail size={20} className="text-purple-300" />
+            <input type="email" placeholder="Email Address" className="bg-transparent w-full outline-none text-slate-700" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors relative">
+            <Key size={20} className="text-purple-300" />
+            <input 
+              type={showPassword ? "text" : "password"} 
+              placeholder="Password" 
+              className="bg-transparent w-full outline-none text-slate-700 pr-8" 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+            />
+            <button 
+              type="button" 
+              onClick={() => setShowPassword(!showPassword)} 
+              className="absolute right-4 text-purple-300 hover:text-purple-500"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+          
+          {!isLogin && (
+            <div className="bg-white/80 rounded-xl px-4 py-3 flex items-center gap-3 shadow-md border border-purple-50 focus-within:border-teal-300 transition-colors">
+              <Key size={20} className="text-purple-300" />
+              <input 
+                type={showPassword ? "text" : "password"} 
+                placeholder="Confirm Password" 
+                className="bg-transparent w-full outline-none text-slate-700" 
+                value={confirmPassword} 
+                onChange={(e) => setConfirmPassword(e.target.value)} 
+              />
+            </div>
+          )}
+
           {error && <p className="text-rose-500 text-sm font-medium bg-rose-50 p-2 rounded-lg">{error}</p>}
-          <button type="submit" disabled={isLoading} className="w-full bg-[#99f6e4] text-teal-900 font-bold py-4 rounded-xl shadow-xl shadow-teal-100 hover:bg-teal-300 hover:scale-[1.02] transition-transform">{isLoading ? "Please wait..." : (isLogin ? "Sign In" : "Create Account")}</button>
+          <button type="submit" disabled={isLoading} className="w-full bg-[#99f6e4] text-teal-900 font-bold py-4 rounded-xl shadow-xl shadow-teal-100 hover:bg-teal-300 hover:scale-[1.02] transition-transform">
+            {isLoading ? "Please wait..." : (isLogin ? "Sign In" : "Create Account")}
+          </button>
         </form>
-        <p className="mt-6 text-slate-500 text-sm">{isLogin ? "Don't have an account? " : "Already have an account? "} <button onClick={() => setIsLogin(!isLogin)} className="text-teal-600 font-bold hover:underline">{isLogin ? "Sign Up" : "Log In"}</button></p>
+        <p className="mt-6 text-slate-500 text-sm">
+          {isLogin ? "Don't have an account? " : "Already have an account? "}
+          <button onClick={() => setIsLogin(!isLogin)} className="text-teal-600 font-bold hover:underline">{isLogin ? "Sign Up" : "Log In"}</button>
+        </p>
       </div>
     </div>
   );
@@ -733,13 +946,20 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
   const [activeModal, setActiveModal] = useState(null); // 'pump', 'bottle', 'solids', 'mood'
   const [tummyTimer, setTummyTimer] = useState(0);
   const [isTummyActive, setIsTummyActive] = useState(false);
-  
+  const [weightInput, setWeightInput] = useState(''); // Added here for Growth Tracker
+
   const intervalRef = useRef(null);
   const sleepRef = useRef(null);
   const tummyRef = useRef(null);
   const { logs, addLog } = useTrackerData(user?.uid);
 
-  useEffect(() => () => { clearInterval(intervalRef.current); clearInterval(sleepRef.current); clearInterval(tummyRef.current); }, []);
+  useEffect(() => {
+     return () => {
+         clearInterval(intervalRef.current); 
+         clearInterval(sleepRef.current); 
+         clearInterval(tummyRef.current); 
+     };
+  }, []);
 
   const nextSide = useMemo(() => {
     const lastFeed = logs.find(l => l.type === 'feed');
@@ -803,44 +1023,136 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  const handleGrowthLog = () => {
+    if (!weightInput) return;
+    const newGrowth = [{date: new Date().toLocaleDateString(), weight: weightInput}, ...(userData?.growth || [])];
+    updateUser({growth: newGrowth});
+    setWeightInput('');
+  };
+
   return (
     <div className="pb-32 animate-in fade-in duration-500 min-h-screen relative">
       <div className="fixed inset-0 z-0">
-        <SectionHero image={APP_CONTENT.images.trackerHeader} title="Trackers" subtitle="Feeding, sleep & diapers" />
+        <SectionHero 
+          image={APP_CONTENT.images.trackerHeader} 
+          title="Trackers" 
+          subtitle="Feeding, sleep & diapers" 
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 to-pink-50/90 top-[120px]"></div>
       </div>
 
       <div className="relative z-10 pt-48">
         
-        {/* ESSENTIALS */}
-        <div className="px-6 pb-2"><h2 className="text-xl font-heading font-bold text-slate-800">Essentials</h2></div>
-        <div className="px-6 space-y-4 mb-8">
-            <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-xl border border-white/50 relative overflow-hidden">
-                <div className="flex items-center justify-center gap-2 mb-4 text-purple-600 font-bold uppercase tracking-wider text-xs"><Timer size={14} /> Breastfeeding</div>
-                <div className="font-mono text-5xl font-light text-slate-800 mb-6 tracking-tighter drop-shadow-sm">{formatTime(timer)}</div>
-                <div className="flex justify-center gap-6 mb-6">{['left', 'right'].map((s) => (<button key={s} onClick={() => setSide(s)} className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg uppercase transition-all duration-300 shadow-md ${side === s ? 'bg-gradient-to-br from-purple-400 to-pink-400 text-white shadow-lg shadow-purple-200 scale-110' : 'bg-white text-slate-400 border border-slate-200'}`}>{s[0]}</button>))}</div>
-                <button onClick={toggleTimer} className={`w-full py-4 rounded-xl font-bold text-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-lg ${isActive ? 'bg-rose-100 text-rose-600 border border-rose-200' : 'bg-gradient-to-r from-purple-300 to-pink-300 text-white hover:opacity-90'}`}>{isActive ? <><Pause size={18} /> Finish Feed</> : <><Play size={18} /> Start Timer</>}</button>
-            </div>
+        {/* PREMIUM FEATURES SECTION */}
+        {isPremium && (
+          <div className="px-6 mb-6">
+            <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
+               <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
+                 <Sparkles size={18} className="text-purple-500" /> Premium Tools
+               </div>
+               
+               {/* Smart Reminder */}
+               <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
+                 <div>
+                   <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
+                   <p className="text-sm font-medium text-slate-700">Next side: <strong className="text-purple-800">{nextSide}</strong></p>
+                 </div>
+                 <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-600">
+                    <Timer size={18} />
+                 </div>
+               </div>
 
-            <div className="bg-indigo-50/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-lg border border-indigo-100 relative overflow-hidden">
-                <div className="flex items-center justify-center gap-2 mb-4 text-indigo-600 font-bold uppercase tracking-wider text-xs"><MoonStar size={14} /> Sleep</div>
-                <div className="font-mono text-4xl font-light text-indigo-900 mb-4 tracking-tighter">{formatTime(sleepTimer)}</div>
-                <button onClick={toggleSleep} className={`w-full py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-md ${isSleepActive ? 'bg-indigo-200 text-indigo-700' : 'bg-white text-indigo-600'}`}>{isSleepActive ? 'Wake Up' : 'Start Sleep'}</button>
-            </div>
+               {/* Growth Tracker - ADDED TO TRACKER PAGE */}
+               <div className="bg-white/70 p-4 rounded-2xl mb-3 shadow-sm">
+                 <div className="flex items-center justify-between mb-2">
+                    <div>
+                        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-0.5">Growth Tracker</p>
+                        <p className="text-sm font-medium text-slate-700">Log Baby's Weight</p>
+                    </div>
+                    <Activity size={18} className="text-indigo-400"/>
+                 </div>
+                 <div className="flex gap-2">
+                    <input 
+                      type="number" 
+                      value={weightInput}
+                      onChange={(e) => setWeightInput(e.target.value)}
+                      placeholder="Lbs" 
+                      className="flex-1 bg-white p-2 rounded-lg text-sm border border-indigo-100 focus:ring-2 ring-indigo-200 outline-none" 
+                    />
+                    <button onClick={handleGrowthLog} className="bg-indigo-500 text-white px-3 rounded-lg font-bold text-xs uppercase hover:bg-indigo-600">Save</button>
+                 </div>
+               </div>
 
-            <div className="grid grid-cols-2 gap-4">
-                <button onClick={() => addLog({ type: 'diaper', subtype: 'wet' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-blue-50 transition-colors shadow-lg shadow-blue-100/50 group"><div className="w-12 h-12 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform"><Droplets size={24} /></div><span className="font-bold text-slate-600 text-sm">Wet Diaper</span></button>
-                <button onClick={() => addLog({ type: 'diaper', subtype: 'dirty' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-amber-50 transition-colors shadow-lg shadow-orange-100/50 group"><div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Baby size={24} /></div><span className="font-bold text-slate-600 text-sm">Dirty Diaper</span></button>
+               {/* Stash Inventory */}
+               <div className="bg-white/70 p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                 <div>
+                   <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Stash Inventory</p>
+                   <p className="text-sm font-medium text-slate-700">Freezer Bags</p>
+                 </div>
+                 <div className="flex items-center gap-4">
+                    <button onClick={() => updateUser({stashCount: Math.max(0, (userData?.stashCount || 0) - 1)})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
+                    <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
+                    <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
+                 </div>
+             </div>
             </div>
+          </div>
+        )}
+
+        <div className="px-6 pb-4 flex justify-between items-end">
+            <h2 className="text-xl font-heading font-bold text-slate-800">Activity Log</h2>
         </div>
+        <div className="px-6 space-y-6">
+          <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-xl border border-white/50 relative overflow-hidden">
+            <div className="flex items-center justify-center gap-2 mb-4 text-purple-600 font-bold uppercase tracking-wider text-xs">
+              <Timer size={14} /> Breastfeeding
+            </div>
+            <div className="font-mono text-5xl font-light text-slate-800 mb-6 tracking-tighter drop-shadow-sm">{formatTime(timer)}</div>
+            <div className="flex justify-center gap-6 mb-6">
+              {['left', 'right'].map((s) => (
+                <button key={s} onClick={() => setSide(s)} className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg uppercase transition-all duration-300 shadow-md ${side === s ? 'bg-gradient-to-br from-purple-400 to-pink-400 text-white shadow-lg shadow-purple-200 scale-110' : 'bg-white text-slate-400 border border-slate-200'}`}>{s[0]}</button>
+              ))}
+            </div>
+            <button onClick={toggleTimer} className={`w-full py-4 rounded-xl font-bold text-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-lg ${isActive ? 'bg-rose-100 text-rose-600 border border-rose-200' : 'bg-gradient-to-r from-purple-300 to-pink-300 text-white hover:opacity-90'}`}>
+              {isActive ? <><Pause size={18} /> Finish Feed</> : <><Play size={18} /> Start Timer</>}
+            </button>
+          </div>
 
-        {/* ADVANCED TRACKING (PREMIUM) */}
-        <div className="px-6 pb-2 flex items-center justify-between">
+          <div className="bg-indigo-50/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-lg border border-indigo-100 relative overflow-hidden">
+             <div className="flex items-center justify-center gap-2 mb-4 text-indigo-600 font-bold uppercase tracking-wider text-xs">
+              <MoonStar size={14} /> Sleep
+            </div>
+            <div className="font-mono text-4xl font-light text-indigo-900 mb-4 tracking-tighter">{formatTime(sleepTimer)}</div>
+            <button onClick={toggleSleep} className={`w-full py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-md ${isSleepActive ? 'bg-indigo-200 text-indigo-700' : 'bg-white text-indigo-600'}`}>
+              {isSleepActive ? 'Wake Up' : 'Start Sleep'}
+            </button>
+          </div>
+
+          <div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 flex justify-between items-center shadow-lg border border-teal-100">
+             <div className="flex items-center gap-3">
+               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm"><Milk size={20} /></div>
+               <span className="font-bold text-teal-800 text-sm">Log Pump Session</span>
+             </div>
+             <button onClick={() => addLog({ type: 'pump', amount: '3oz' })} className="bg-teal-200 text-teal-800 px-4 py-2 rounded-lg text-xs font-bold uppercase shadow-sm hover:bg-teal-300">+ Log</button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <button onClick={() => addLog({ type: 'diaper', subtype: 'wet' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-blue-50 transition-colors shadow-lg shadow-blue-100/50 group">
+              <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform"><Droplets size={24} /></div>
+              <span className="font-bold text-slate-600 text-sm">Wet Diaper</span>
+            </button>
+            <button onClick={() => addLog({ type: 'diaper', subtype: 'dirty' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-amber-50 transition-colors shadow-lg shadow-orange-100/50 group">
+               <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Baby size={24} /></div>
+              <span className="font-bold text-slate-600 text-sm">Dirty Diaper</span>
+            </button>
+          </div>
+
+          {/* ADVANCED TRACKING (PREMIUM) */}
+          <div className="pb-2 flex items-center justify-between pt-4 border-t border-slate-100">
              <h2 className="text-xl font-heading font-bold text-slate-800">Advanced Tracking</h2>
              {!isPremium && <Lock size={16} className="text-purple-400" />}
-        </div>
-        <div className="px-6 mb-8">
-            <div className="grid grid-cols-2 gap-3">
+          </div>
+          <div className="grid grid-cols-2 gap-3 mb-8">
                  {/* Pump */}
                  <button onClick={() => handlePremiumFeature('pump')} className="bg-teal-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-teal-100 shadow-sm hover:shadow-md transition-all">
                     <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 shadow-sm"><Activity size={20}/></div>
@@ -876,14 +1188,11 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                    {isTummyActive ? <Pause size={18}/> : <Play size={18}/>}
                 </button>
             </div>
-        </div>
 
-        {/* History */}
-        <div className="px-6 mb-4">
-             <h2 className="text-xl font-heading font-bold text-slate-800">History</h2>
-        </div>
-        <div className="px-6 space-y-2 pb-8">
-            {visibleLogs.map(log => (
+          <div className="mt-8" id="tracker-history">
+            <h3 className="font-heading font-bold text-lg text-slate-800 mb-4 px-2">History</h3>
+            <div className="space-y-2">
+              {visibleLogs.map(log => (
                 <div key={log.id} className="flex justify-between items-center bg-white/60 backdrop-blur p-4 rounded-2xl border border-white/50 shadow-sm">
                   <div className="flex items-center gap-4">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
@@ -927,6 +1236,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                       <Lock size={16} /> View Full History (Premium)
                   </button>
             )}
+        </div>
         </div>
       </div>
 
@@ -1113,8 +1423,8 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
                 <SafeImage src={post.image} className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1" onClick={() => {
-                  if (post.locked && !isPremium) triggerUpgrade();
-                  else setViewingPost(post);
+                if (post.locked && !isPremium) triggerUpgrade();
+                else setViewingPost(post);
                 }}>
                 <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2 line-clamp-2">{post.title}</h4>
                 <div className="flex justify-between items-center mt-2">
@@ -1165,7 +1475,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          <div onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="relative h-24 rounded-2xl overflow-hidden shadow-md cursor-pointer group bg-gradient-to-r from-pink-200 to-rose-200">
             <SafeImage src={APP_CONTENT.images.facebookBg} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-40 mix-blend-overlay" />
             <div className="absolute inset-0 flex items-center justify-center gap-3">
-               <Facebook className="text-purple-800 fill-purple-800" />
+               <Facebook className="text-purple-900 fill-purple-900" />
                <span className="text-purple-900 font-bold text-sm tracking-wide">Join Breastfeeding Support Group</span>
             </div>
          </div>
@@ -1227,6 +1537,10 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     }, 1000);
     return () => clearTimeout(timer);
   }, [progress, userData]); // Added userData to deps
+
+  // Handle journal entry
+  const { entries, addEntry } = useJournalData(user?.uid);
+  const [showJournal, setShowJournal] = useState(false);
 
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
   
@@ -1306,9 +1620,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
            </div>
            <h2 className="text-2xl font-heading font-bold">{user?.displayName || 'Mama'}</h2>
            <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
-           <span className="mt-2 px-4 py-1 bg-white/20 backdrop-blur border border-white/40 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">
-             {isPremium ? 'Premium Account' : 'Free Account'}
-           </span>
+           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium Account' : 'Free Account'}</span>
         </div>
       </SlideshowHeader>
 
@@ -1492,6 +1804,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         </button>
       </div>
 
+      <JournalModal isOpen={showJournal} onClose={() => setShowJournal(false)} addEntry={addEntry} />
       <BackToTop />
     </div>
   );
