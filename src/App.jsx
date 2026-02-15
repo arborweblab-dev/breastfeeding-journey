@@ -1244,135 +1244,217 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
     </div>
   );
 };
+// ---------- HomeScreen ----------
+const HomeScreen = ({ user, setTab, setShowBooking }) => {
+  const latestPostThumb = APP_CONTENT?.images?.latestPostThumb || '/placeholder.jpg';
+  const slideshowImages = APP_CONTENT?.images?.slideshow || [];
+  const brandLogo = APP_CONTENT?.brand?.logo || '/placeholder-logo.png';
+  const insuranceLink = APP_CONTENT?.links?.insurance || '#';
 
-const HomeScreen = ({ user, setTab, setShowBooking }) => (
-      <>
-  <div className="pb-32 animate-in fade-in duration-700">
-    <SlideshowHeader images={APP_CONTENT.images.slideshow}>
-      <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
-        <div className="bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-sm">
-           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
-        </div>
-      </div>
-      <div className="absolute bottom-0 left-0 w-full p-8 text-white">
-        <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">Welcome Back, {user.displayName?.split(' ')[0] || 'Mama'}</h1>
-        <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">Your Breastfeeding Journey continues here.</p>
-        <div className="flex gap-3">
-          <button onClick={() => setTab('track')} className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"><Timer size={14}/> Track</button>
-          <button onClick={() => setShowBooking(true)} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Calendar size={14}/> Book</button>
-        </div>
-      </div>
-    </SlideshowHeader>
-
-    <div className="px-6 mt-8">
-      <div className="flex justify-between items-end mb-6">
-        <h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3>
-      </div>
-      <div className="space-y-4">
-        <TipsCarousel />
-        <div onClick={() => setTab('learn')} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all">
-          <div className="relative z-10">
-             <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Latest Post</div>
-             <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
-             <p className="text-slate-600 text-sm">Read the full guide.</p>
+  return (
+    <>
+      <div className="pb-32 animate-in fade-in duration-700">
+        <SlideshowHeader images={slideshowImages}>
+          <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
+            <div className="bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-sm">
+              <img src={brandLogo} className="w-8 h-8 object-contain" alt="logo" />
+            </div>
           </div>
-          <SafeImage src={APP_CONTENT.images.latestPostThumb} className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
-        </div>
-        <div onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center">
-           <div>
-              <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
-              <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
-           </div>
-           <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm"><ShieldCheck className="text-teal-600" size={24} /></div>
+          <div className="absolute bottom-0 left-0 w-full p-8 text-white">
+            <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">
+              Welcome Back, {user?.displayName?.split(' ')[0] || 'Mama'}
+            </h1>
+            <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">
+              Your Breastfeeding Journey continues here.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setTab('track')}
+                className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"
+              >
+                <Timer size={14} /> Track
+              </button>
+              <button
+                onClick={() => setShowBooking(true)}
+                className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"
+              >
+                <Calendar size={14} /> Book
+              </button>
+            </div>
+          </div>
+        </SlideshowHeader>
+
+        <div className="px-6 mt-8">
+          <div className="flex justify-between items-end mb-6">
+            <h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3>
+          </div>
+          <div className="space-y-4">
+            <TipsCarousel />
+            <div
+              onClick={() => setTab('learn')}
+              className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all"
+            >
+              <div className="relative z-10">
+                <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">
+                  Latest Post
+                </div>
+                <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
+                <p className="text-slate-600 text-sm">Read the full guide.</p>
+              </div>
+              <SafeImage
+                src={latestPostThumb}
+                className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700"
+              />
+            </div>
+            <div
+              onClick={() => window.open(insuranceLink, '_blank')}
+              className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center"
+            >
+              <div>
+                <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
+                <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
+              </div>
+              <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm">
+                <ShieldCheck className="text-teal-600" size={24} />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-      </>
-);
-      
+    </>
+  );
+};
+
+// ---------- BookScreen ----------
 const BookScreen = () => {
-  const consults = APP_CONTENT.services.filter(s => s.type === 'consult');
-  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
+  const consults = (APP_CONTENT?.services || []).filter(s => s?.type === 'consult');
+  const classes = (APP_CONTENT?.services || []).filter(s => s?.type === 'class');
+  const servicesHeader = APP_CONTENT?.images?.servicesHeader || '/placeholder.jpg';
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
-      <SectionHero 
-        image={APP_CONTENT.images.servicesHeader} 
-        title="Services" 
-        subtitle="Compassionate Breastfeeding Care for you & baby."
-      />
+      <SectionHero image={servicesHeader} title="Services" subtitle="Compassionate Breastfeeding Care for you & baby." />
       <div className="px-6 space-y-6 mt-6">
-        <div>
-          <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4">Consultations</h3>
-          <div className="space-y-4">
-            {consults.map(s => (
-              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
-                <div className="h-40 relative overflow-hidden">
-                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-                  <div className="absolute top-4 right-4">
-                    <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span>
+        {consults.length > 0 && (
+          <div>
+            <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4">Consultations</h3>
+            <div className="space-y-4">
+              {consults.map(s => (
+                <div
+                  key={s.id}
+                  className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1"
+                >
+                  <div className="h-40 relative overflow-hidden">
+                    <SafeImage
+                      src={s.img || '/placeholder.jpg'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+                    />
+                    <div className="absolute top-4 right-4">
+                      <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
+                        {s.price || ''}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title || ''}</h3>
+                    <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc || ''}</p>
+                    {s.link && (
+                      <button
+                        onClick={() => window.open(s.link, '_blank')}
+                        className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2"
+                      >
+                        View Details <ExternalLink size={14} />
+                      </button>
+                    )}
                   </div>
                 </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">View Details <ExternalLink size={14} /></button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
 };
-      
-      const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+
+// ---------- LibraryScreen ----------
+const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
   const isPremium = userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
+  const classes = (APP_CONTENT?.services || []).filter(s => s?.type === 'class');
+  const resourcesHeader = APP_CONTENT?.images?.resourcesHeader || '/placeholder.jpg';
+  const wpApiUrl = APP_CONTENT?.settings?.wpApiUrl || null;
 
   useEffect(() => {
     const fetchPosts = async () => {
+      if (!wpApiUrl) {
+        setPosts(APP_CONTENT?.wpPosts || []);
+        setLoading(false);
+        return;
+      }
       try {
-        const res = await fetch(APP_CONTENT.settings.wpApiUrl);
+        const res = await fetch(wpApiUrl);
         const data = await res.json();
         const loadedPosts = data.map(post => ({
           id: post.id,
-          title: post.title.rendered,
-          excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
-          content: post.content.rendered,
-          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
-          link: post.link,
-          // Updated locked logic to handle "ValueLabelBoth (Array)" from ACF
-          locked: Array.isArray(post.acf?.content_tier) 
-            ? post.acf.content_tier.some(item => 
-                typeof item === 'string' 
-                  ? item.toLowerCase().includes('premium') 
+          title: post.title?.rendered || '',
+          excerpt: (post.excerpt?.rendered || '').replace(/<[^>]+>/g, '').substring(0, 100) + '...',
+          content: post.content?.rendered || '',
+          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT?.images?.library || '/placeholder.jpg',
+          link: post.link || '#',
+          locked: Array.isArray(post.acf?.content_tier)
+            ? post.acf.content_tier.some(item =>
+                typeof item === 'string'
+                  ? item.toLowerCase().includes('premium')
                   : (item.value?.toLowerCase().includes('premium') || item.label?.toLowerCase().includes('premium'))
               )
             : (post.acf?.content_tier || '').toLowerCase().includes('premium')
         }));
         setPosts(loadedPosts);
       } catch (e) {
-        console.error("WP Fetch Error", e);
-        setPosts(APP_CONTENT.wpPosts);
+        console.error('WP Fetch Error', e);
+        setPosts(APP_CONTENT?.wpPosts || []);
       } finally {
         setLoading(false);
       }
     };
     fetchPosts();
-  }, []);
+  }, [wpApiUrl]);
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
-      <SectionHero 
-        image={APP_CONTENT.images.resourcesHeader} 
-        title="Resources" 
-        subtitle="Expert advice from the blog."
-      />
+      <SectionHero image={resourcesHeader} title="Resources" subtitle="Expert advice from the blog." />
+
+      {/* Virtual Classes Section */}
+      {classes.length > 0 && (
+        <div className="px-6 mt-8">
+          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
+          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
+            {classes.map(c => (
+              <div
+                key={c.id}
+                onClick={() => c.link && window.open(c.link, '_blank')}
+                className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer"
+              >
+                <SafeImage
+                  src={c.img || '/placeholder.jpg'}
+                  className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
+                  <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">
+                    Virtual
+                  </span>
+                  <h4 className="text-white font-bold text-xs leading-tight">{c.title?.replace('Class: ', '') || ''}</h4>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};  
       
       {/* Upcoming Classes Section */}
       <div className="px-6 mt-8">
