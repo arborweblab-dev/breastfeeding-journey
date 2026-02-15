@@ -1299,7 +1299,7 @@ const BookScreen = () => {
         image={APP_CONTENT.images.servicesHeader} 
         title="Services" 
         subtitle="Compassionate Breastfeeding Care for you & baby."
-      />
+      </div>
       <div className="px-6 space-y-6 mt-6">
         <div>
           <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4">Consultations</h3>
