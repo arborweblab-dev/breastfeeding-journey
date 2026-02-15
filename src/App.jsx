@@ -1308,7 +1308,9 @@ const BookScreen = () => {
               <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
                 <div className="h-40 relative overflow-hidden">
                   <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                  <div className="absolute top-4 right-4">
+                    <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span>
+                  </div>
                 </div>
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
@@ -1319,31 +1321,10 @@ const BookScreen = () => {
             ))}
           </div>
         </div>
-
-        <div>
-          <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4 pt-4 border-t border-slate-100">Virtual Classes</h3>
-          <div className="space-y-4">
-            {classes.map(s => (
-              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
-                <div className="h-40 relative overflow-hidden">
-                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
-                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );
-};
-
-const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+};const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
   const isPremium = userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
