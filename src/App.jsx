@@ -1288,7 +1288,7 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
     </div>
   </div>
 );
-
+      }
 const BookScreen = () => {
   const consults = APP_CONTENT.services.filter(s => s.type === 'consult');
   const classes = APP_CONTENT.services.filter(s => s.type === 'class');
