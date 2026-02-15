@@ -1246,6 +1246,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
 };
 
 const HomeScreen = ({ user, setTab, setShowBooking }) => (
+      <>
   <div className="pb-32 animate-in fade-in duration-700">
     <SlideshowHeader images={APP_CONTENT.images.slideshow}>
       <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
@@ -1287,6 +1288,7 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
       </div>
     </div>
   </div>
+      </>
 );
       
 const BookScreen = () => {
@@ -1324,7 +1326,9 @@ const BookScreen = () => {
       </div>
     </div>
   );
-};const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+};
+      
+      const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
   const isPremium = userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
