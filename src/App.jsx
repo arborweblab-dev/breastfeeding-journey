@@ -37,7 +37,7 @@ const APP_CONTENT = {
     consultsPage: "https://lactationlotus.com/lactation-consultations/",
     classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     facebookGroup: "https://www.facebook.com/share/g/1C4ytmYEq4/",
-    milkStoragePdf: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-Lactation_-Newborn-Supply-Output-Tracker.pdf"
+    newbornTrackerPdf: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-Lactation_-Newborn-Supply-Output-Tracker.pdf"
   },
   images: {
     slideshow: [
@@ -1238,7 +1238,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
         <div 
           onClick={() => {
             if (isPremium) {
-              window.open(APP_CONTENT.links.milkStoragePdf, '_blank');
+              window.open(APP_CONTENT.links.newbornTrackerPdf, '_blank');
             } else {
               triggerUpgrade();
             }
@@ -1249,8 +1249,8 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
             <FileText size={20} />
           </div>
           <div className="flex-1">
-            <h4 className="font-bold text-slate-800 text-sm">Milk Storage Cheat Sheet</h4>
-            <p className="text-xs text-slate-500">Essential guidelines for breastmilk storage.</p>
+            <h4 className="font-bold text-slate-800 text-sm">Newborn Supply & Output Tracker</h4>
+            <p className="text-xs text-slate-500">Track diapers and stomach capacity to ensure baby is getting enough.</p>
           </div>
           <div className="text-purple-400">
              {isPremium ? <Download size={20} /> : <Lock size={20} />}
