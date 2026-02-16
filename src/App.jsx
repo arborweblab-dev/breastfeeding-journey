@@ -37,7 +37,7 @@ const APP_CONTENT = {
     consultsPage: "https://lactationlotus.com/lactation-consultations/",
     classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     facebookGroup: "https://www.facebook.com/share/g/1C4ytmYEq4/",
-    milkStoragePdf: "https://lactationlotus.com/wp-content/uploads/2026/02/milk-storage-cheat-sheet.pdf"
+    milkStoragePdf: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-Lactation_-Newborn-Supply-Output-Tracker.pdf"
   },
   images: {
     slideshow: [
