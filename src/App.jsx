@@ -596,12 +596,12 @@ const PostModal = ({ post, onClose }) => {
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
 
-        {/* Call to Action Section */}
+        {/* UPDATED: Call to Action Section with New Link and Text */}
         <div className="mt-12 bg-purple-50 p-6 rounded-[30px] border border-purple-100 text-center">
           <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
-          <p className="text-sm text-slate-500 mb-4">Book a consultation or class with Dee today.</p>
+          <p className="text-sm text-slate-500 mb-4">Book a Private Virtual Class with Dee today.</p>
           <button 
-            onClick={() => window.open(APP_CONTENT.links.booking, '_blank')} 
+            onClick={() => window.open('https://lactationlotus.com/breastfeeding-classes/', '_blank')} 
             className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-purple-700 transition-all active:scale-95"
           >
             Book Now
