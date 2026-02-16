@@ -562,13 +562,37 @@ const PostModal = ({ post, onClose }) => {
   return (
     <div className="fixed inset-0 z-[110] bg-white animate-in slide-in-from-bottom duration-300 flex flex-col">
       <div className="relative h-64 shrink-0">
-        <SafeImage src={post.image} className="w-full h-full object-cover" />
-        <button onClick={onClose} className="absolute top-4 right-4 bg-black/30 backdrop-blur text-white p-2 rounded-full hover:bg-black/50"><X size={24} /></button>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
-        <div className="absolute bottom-6 left-6 right-6"><h2 className="text-2xl font-bold text-white font-heading leading-tight">{post.title}</h2></div>
+        {/* CHANGED: Added rounded-b-[20px] to round the bottom corners of the header image */}
+        <SafeImage src={post.image} className="w-full h-full object-cover rounded-b-[20px]" />
+        
+        <button onClick={onClose} className="absolute top-4 right-4 bg-black/30 backdrop-blur text-white p-2 rounded-full hover:bg-black/50">
+          <X size={24} />
+        </button>
+
+        {/* CHANGED: Added rounded-b-[20px] to the overlay to match the image shape */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none rounded-b-[20px]"></div>
+        
+        <div className="absolute bottom-6 left-6 right-6">
+          <h2 className="text-2xl font-bold text-white font-heading leading-tight">{post.title}</h2>
+        </div>
       </div>
+
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
-        <div className="prose prose-lg prose-purple max-w-none text-slate-600 prose-headings:font-heading prose-headings:text-purple-800 prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-p:leading-relaxed prose-p:mb-6 prose-img:rounded-3xl prose-img:shadow-lg prose-img:my-8 prose-img:w-full prose-img:object-cover prose-a:text-purple-600 prose-a:font-bold prose-a:no-underline hover:prose-a:underline" dangerouslySetInnerHTML={{ __html: post.content }} />
+        {/* UPDATED PROSE CLASSES:
+            - prose-h2:mt-12 and prose-h3:mt-8: Adds extra space before headers.
+            - prose-img:rounded-[20px]: Sets image corners to 20px.
+            - prose-img:my-12: Adds significant space above and below images. 
+        */}
+        <div 
+          className="prose prose-lg prose-purple max-w-none text-slate-600 
+                     prose-headings:font-heading prose-headings:text-purple-800 prose-headings:font-bold 
+                     prose-h1:text-3xl prose-h2:text-2xl prose-h2:mt-12 prose-h3:text-xl prose-h3:mt-8 
+                     prose-p:leading-relaxed prose-p:mb-6 
+                     prose-img:rounded-[20px] prose-img:shadow-lg prose-img:my-12 prose-img:w-full prose-img:object-cover 
+                     prose-a:text-purple-600 prose-a:font-bold prose-a:no-underline hover:prose-a:underline" 
+          dangerouslySetInnerHTML={{ __html: post.content }} 
+        />
+
         <div className="mt-12 bg-purple-50 p-6 rounded-3xl border border-purple-100 text-center">
           <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
           <p className="text-sm text-slate-500 mb-4">Book a consultation or class with Dee today.</p>
