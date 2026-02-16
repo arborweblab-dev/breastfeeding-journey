@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity, FileText, Download, Snowflake, Utensils, Smile, Meh
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity, FileText, Download, Snowflake
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -180,7 +180,7 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", 
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", // Updated Link
       type: "class"
     }
   ],
@@ -207,6 +207,7 @@ const APP_CONTENT = {
 // ==========================================
 // 🌈 THEMES & CONFIG
 // ==========================================
+// ... (Themes remain the same)
 const THEMES = {
   default: {
     bg: "bg-[#FDFCFE]",
@@ -249,9 +250,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
-// ==========================================
-// 🔐 CLOUD AUTH SYSTEM
-// ==========================================
+// ... (Auth, Tracker, Journal, Image Helpers remain the same)
 const useAuth = () => {
   const [user, setUser] = useState(null);
   const [userData, setUserData] = useState(null);
@@ -280,14 +279,14 @@ const useAuth = () => {
               if (data.tier) localStorage.setItem('lotus_tier', data.tier);
               setUserData(data);
             } else {
-              const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0, stashCount: 0 };
+              const defaultData = { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] };
               await setDoc(userRef, defaultData);
               setUserData(defaultData);
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
             // Don't overwrite if we have local cache
-            setUserData(prev => prev || { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [], journeyProgress: 0, stashCount: 0 });
+            setUserData(prev => prev || { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] });
           }
         } else {
           setUserData(null);
@@ -418,8 +417,6 @@ const useJournalData = (userId) => {
   };
   return { entries, addEntry };
 };
-
-// --- COMPONENTS ---
 
 const SafeImage = ({ src, className }) => {
   const [error, setError] = useState(false);
@@ -558,78 +555,7 @@ const FAQAccordion = () => {
 
 
 // --- MODALS ---
-
-const TrackerModal = ({ isOpen, onClose, type, addLog }) => {
-    const [formData, setFormData] = useState({});
-    
-    if (!isOpen) return null;
-
-    const handleSubmit = () => {
-        addLog({ type, ...formData });
-        setFormData({});
-        onClose();
-    };
-
-    const renderContent = () => {
-        switch(type) {
-            case 'bottle':
-                return (
-                    <div className="space-y-4">
-                         <div className="grid grid-cols-2 gap-3">
-                             <button onClick={() => setFormData({...formData, subtype: 'milk'})} className={`p-3 rounded-xl border font-bold text-sm ${formData.subtype === 'milk' ? 'bg-purple-100 border-purple-400 text-purple-700' : 'border-slate-200 text-slate-500'}`}>Breastmilk</button>
-                             <button onClick={() => setFormData({...formData, subtype: 'formula'})} className={`p-3 rounded-xl border font-bold text-sm ${formData.subtype === 'formula' ? 'bg-teal-100 border-teal-400 text-teal-700' : 'border-slate-200 text-slate-500'}`}>Formula</button>
-                         </div>
-                         <div className="flex gap-2 items-center">
-                            <input type="number" placeholder="Amount (oz)" className="flex-1 p-3 border rounded-xl" onChange={e => setFormData({...formData, amount: e.target.value})} />
-                            <span className="font-bold text-slate-500">oz</span>
-                         </div>
-                    </div>
-                );
-            case 'pump':
-                return (
-                    <div className="space-y-4">
-                         <div className="flex gap-3">
-                            <div className="flex-1"><label className="text-xs font-bold text-slate-500">Left (oz)</label><input type="number" className="w-full p-3 border rounded-xl mt-1" onChange={e => setFormData({...formData, leftAmount: e.target.value})} /></div>
-                            <div className="flex-1"><label className="text-xs font-bold text-slate-500">Right (oz)</label><input type="number" className="w-full p-3 border rounded-xl mt-1" onChange={e => setFormData({...formData, rightAmount: e.target.value})} /></div>
-                         </div>
-                         <div><label className="text-xs font-bold text-slate-500">Duration (min)</label><input type="number" className="w-full p-3 border rounded-xl mt-1" onChange={e => setFormData({...formData, duration: e.target.value})} /></div>
-                    </div>
-                );
-            case 'solids':
-                 return (
-                    <div className="space-y-3">
-                        <input type="text" placeholder="Food item (e.g. Avocado)" className="w-full p-3 border rounded-xl" onChange={e => setFormData({...formData, food: e.target.value})} />
-                        <textarea placeholder="Notes (reactions, quantity...)" className="w-full p-3 border rounded-xl h-24" onChange={e => setFormData({...formData, notes: e.target.value})}></textarea>
-                    </div>
-                 );
-            case 'mood':
-                return (
-                    <div className="grid grid-cols-3 gap-3">
-                        {['Calm', 'Fussy', 'Gassy', 'Happy', 'Sleepy', 'Crying'].map(m => (
-                            <button key={m} onClick={() => { addLog({type: 'mood', value: m}); onClose(); }} className="p-3 rounded-xl bg-slate-50 hover:bg-purple-50 text-slate-600 font-medium text-xs flex flex-col items-center gap-1">
-                                {m === 'Calm' ? <Smile size={20}/> : m === 'Fussy' ? <Meh size={20}/> : m === 'Happy' ? <Sun size={20}/> : <Activity size={20}/>}
-                                {m}
-                            </button>
-                        ))}
-                    </div>
-                );
-            default: return null;
-        }
-    };
-
-    return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
-            <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
-            <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 capitalize">{type === 'pump' ? 'Log Pump Session' : type === 'bottle' ? 'Log Bottle' : type === 'solids' ? 'Log Solids' : 'Log Mood'}</h3>
-            {renderContent()}
-            {type !== 'mood' && (
-                <button onClick={handleSubmit} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl mt-4">Save Entry</button>
-            )}
-          </div>
-        </div>
-    );
-};
+// ... (Modals remain same, using same container structure)
 
 const PostModal = ({ post, onClose }) => {
   if (!post) return null;
@@ -646,7 +572,7 @@ const PostModal = ({ post, onClose }) => {
         <div className="mt-12 bg-purple-50 p-6 rounded-3xl border border-purple-100 text-center">
           <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
           <p className="text-sm text-slate-500 mb-4">Book a consultation or class with Dee today.</p>
-          <button onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-purple-700 transition-colors">Book Now</button>
+          <button onClick={() => window.open(APP_CONTENT.links.booking, '_blank')} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-purple-700 transition-colors">Book Now</button>
         </div>
       </div>
     </div>
@@ -658,39 +584,11 @@ const BookingModal = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in zoom-in-95 duration-300">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
-          <X size={24} />
-        </button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
         <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 text-center">Start Your Journey</h3>
-        
         <div className="space-y-3">
-          <button 
-            onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')}
-            className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"
-          >
-             <div className="flex items-center gap-3">
-               <div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div>
-               <div className="text-left">
-                 <span className="block font-bold text-sm">Consultations</span>
-                 <span className="text-[10px] opacity-90">In-home & Virtual</span>
-               </div>
-             </div>
-             <ChevronRight className="text-white/80" />
-          </button>
-          
-          <button 
-            onClick={() => window.open(APP_CONTENT.links.classesPage, '_blank')}
-            className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"
-          >
-             <div className="flex items-center gap-3">
-               <div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div>
-               <div className="text-left">
-                 <span className="block font-bold text-sm">Virtual Classes</span>
-                 <span className="text-[10px] opacity-90">Prenatal & Postpartum</span>
-               </div>
-             </div>
-             <ChevronRight className="text-white/80" />
-          </button>
+          <button onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')} className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"><div className="flex items-center gap-3"><div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div><div className="text-left"><span className="block font-bold text-sm">Consultations</span><span className="text-[10px] opacity-90">In-home & Virtual</span></div></div><ChevronRight className="text-white/80" /></button>
+          <button onClick={() => window.open(APP_CONTENT.links.classesPage, '_blank')} className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"><div className="flex items-center gap-3"><div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div><div className="text-left"><span className="block font-bold text-sm">Virtual Classes</span><span className="text-[10px] opacity-90">Prenatal & Postpartum</span></div></div><ChevronRight className="text-white/80" /></button>
         </div>
       </div>
     </div>
@@ -705,12 +603,7 @@ const JournalModal = ({ isOpen, onClose, addEntry }) => {
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
         <h3 className="text-xl font-heading font-bold text-slate-800 mb-4">Journal Entry</h3>
-        <textarea 
-          className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" 
-          placeholder="How are you feeling today?" 
-          value={text} 
-          onChange={(e) => setText(e.target.value)} 
-        />
+        <textarea className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" placeholder="How are you feeling today?" value={text} onChange={(e) => setText(e.target.value)} />
         <button onClick={() => { addEntry(text); setText(""); onClose(); }} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl">Save Entry</button>
       </div>
     </div>
@@ -726,49 +619,20 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
   if (!isOpen) return null;
 
   const handleRedeem = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      await onRedeem(code);
-      setSuccess(true);
-      setTimeout(() => {
-        onClose();
-        setSuccess(false);
-        setCode('');
-      }, 1500);
-    } catch (err) {
-      setError("Incorrect code. Please check your email.");
-    } finally {
-      setLoading(false);
-    }
+    setLoading(true); setError('');
+    try { await onRedeem(code); setSuccess(true); setTimeout(() => { onClose(); setSuccess(false); setCode(''); }, 1500); } 
+    catch (err) { setError("Incorrect code. Please check your email."); } finally { setLoading(false); }
   };
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
-          <X size={24} />
-        </button>
-
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
         {success ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
-              <Check size={32} />
-            </div>
-            <h3 className="text-xl font-heading font-bold text-slate-800">Unlocked!</h3>
-            <p className="text-slate-500">Welcome to Premium.</p>
-          </div>
+          <div className="text-center py-8"><div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce"><Check size={32} /></div><h3 className="text-xl font-heading font-bold text-slate-800">Unlocked!</h3><p className="text-slate-500">Welcome to Premium.</p></div>
         ) : (
           <>
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
-                <Star className="text-purple-500 fill-purple-500" size={32} />
-              </div>
-              <h3 className="text-2xl font-heading font-bold text-slate-800 mb-1">Go Premium</h3>
-              <p className="text-slate-500 text-sm font-medium">Elevate your breastfeeding journey.</p>
-            </div>
-
-            {/* Feature Summary */}
+            <div className="text-center mb-6"><div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner"><Star className="text-purple-500 fill-purple-500" size={32} /></div><h3 className="text-2xl font-heading font-bold text-slate-800 mb-1">Go Premium</h3><p className="text-slate-500 text-sm font-medium">Elevate your breastfeeding journey.</p></div>
             <div className="text-left bg-purple-50 p-5 rounded-2xl mb-6 space-y-4 shadow-inner border border-purple-100">
               <h4 className="font-bold text-purple-900 text-sm flex items-center gap-2"><Sparkles size={16} className="text-purple-500"/> What's Included:</h4>
               <ul className="text-xs text-purple-800 space-y-3 font-medium">
@@ -778,44 +642,10 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
                 <li className="flex gap-3 items-start"><CheckCircle2 size={16} className="text-purple-500 shrink-0 mt-0.5"/> <span><strong>Premium Resources & Blogs</strong></span></li>
               </ul>
             </div>
-
             <div className="space-y-4">
-              <button 
-                onClick={() => window.open(APP_CONTENT.links.upgradePage, '_blank')}
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 uppercase tracking-wide text-sm"
-              >
-                Purchase Access <ExternalLink size={16} />
-              </button>
-
-              <div className="relative py-2">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-100"></div>
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-2 text-slate-400 font-bold tracking-widest">Or enter code</span>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="ENTER CODE" 
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-bold uppercase tracking-widest text-sm"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                  />
-                  <button 
-                    onClick={handleRedeem}
-                    disabled={!code || loading}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 rounded-xl font-bold disabled:opacity-50 uppercase tracking-wider text-sm shadow-md"
-                  >
-                    {loading ? "..." : "Go"}
-                  </button>
-                </div>
-                {error && <p className="text-rose-500 text-xs mt-3 text-center font-bold bg-rose-50 py-2 rounded-lg">{error}</p>}
-                <p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Purchased already? Use your email: <strong className="text-purple-500">{userEmail}</strong></p>
-              </div>
+              <button onClick={() => window.open(APP_CONTENT.links.upgradePage, '_blank')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-xl shadow-xl shadow-purple-200 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 uppercase tracking-wide text-sm">Purchase Access <ExternalLink size={16} /></button>
+              <div className="relative py-2"><div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-100"></div></div><div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-slate-400 font-bold tracking-widest">Or enter code</span></div></div>
+              <div><div className="flex gap-2"><input type="text" placeholder="ENTER CODE" className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-purple-400 text-slate-800 font-bold uppercase tracking-widest text-sm" value={code} onChange={(e) => setCode(e.target.value)} /><button onClick={handleRedeem} disabled={!code || loading} className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 rounded-xl font-bold disabled:opacity-50 uppercase tracking-wider text-sm shadow-md">{loading ? "..." : "Go"}</button></div>{error && <p className="text-rose-500 text-xs mt-3 text-center font-bold bg-rose-50 py-2 rounded-lg">{error}</p>}<p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Purchased already? Use your email: <strong className="text-purple-500">{userEmail}</strong></p></div>
             </div>
           </>
         )}
@@ -826,6 +656,7 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
 
 // --- AUTH SCREEN ---
 const AuthScreen = ({ onLogin, onSignup }) => {
+  // ... (Auth screen implementation same as previous)
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -943,23 +774,13 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
   const [side, setSide] = useState('left');
   const [sleepTimer, setSleepTimer] = useState(0);
   const [isSleepActive, setIsSleepActive] = useState(false);
-  const [activeModal, setActiveModal] = useState(null); // 'pump', 'bottle', 'solids', 'mood'
-  const [tummyTimer, setTummyTimer] = useState(0);
-  const [isTummyActive, setIsTummyActive] = useState(false);
   const [weightInput, setWeightInput] = useState(''); // Added here for Growth Tracker
-
   const intervalRef = useRef(null);
   const sleepRef = useRef(null);
-  const tummyRef = useRef(null);
   const { logs, addLog } = useTrackerData(user?.uid);
 
-  useEffect(() => {
-     return () => {
-         clearInterval(intervalRef.current); 
-         clearInterval(sleepRef.current); 
-         clearInterval(tummyRef.current); 
-     };
-  }, []);
+  useEffect(() => () => clearInterval(intervalRef.current), []);
+  useEffect(() => () => clearInterval(sleepRef.current), []);
 
   const nextSide = useMemo(() => {
     const lastFeed = logs.find(l => l.type === 'feed');
@@ -968,7 +789,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
 
   const visibleLogs = useMemo(() => {
     if (isPremium) return logs;
-    const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000); 
+    const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000); // 48 hours ago
     return logs.filter(l => new Date(l.timestamp) > cutoff);
   }, [logs, isPremium]);
 
@@ -994,27 +815,6 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
       setIsSleepActive(true);
       sleepRef.current = setInterval(() => setSleepTimer(t => t + 1), 1000);
     }
-  };
-
-  const toggleTummyTime = () => {
-    if (isTummyActive) {
-        clearInterval(tummyRef.current);
-        setIsTummyActive(false);
-        addLog({ type: 'tummy_time', duration: tummyTimer });
-        setTummyTimer(0);
-    } else {
-        setIsTummyActive(true);
-        tummyRef.current = setInterval(() => setTummyTimer(t => t + 1), 1000);
-    }
-  };
-
-  const handlePremiumFeature = (type) => {
-      if (isPremium) {
-          if (type === 'tummy') toggleTummyTime();
-          else setActiveModal(type);
-      } else {
-          triggerUpgrade();
-      }
   };
 
   const formatTime = (s) => {
@@ -1062,7 +862,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                  </div>
                </div>
 
-               {/* Growth Tracker - ADDED TO TRACKER PAGE */}
+               {/* Growth Tracker */}
                <div className="bg-white/70 p-4 rounded-2xl mb-3 shadow-sm">
                  <div className="flex items-center justify-between mb-2">
                     <div>
@@ -1094,7 +894,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                     <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
                     <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
                  </div>
-             </div>
+               </div>
             </div>
           </div>
         )}
@@ -1147,48 +947,6 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
             </button>
           </div>
 
-          {/* ADVANCED TRACKING (PREMIUM) */}
-          <div className="pb-2 flex items-center justify-between pt-4 border-t border-slate-100">
-             <h2 className="text-xl font-heading font-bold text-slate-800">Advanced Tracking</h2>
-             {!isPremium && <Lock size={16} className="text-purple-400" />}
-          </div>
-          <div className="grid grid-cols-2 gap-3 mb-8">
-                 {/* Pump */}
-                 <button onClick={() => handlePremiumFeature('pump')} className="bg-teal-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-teal-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 shadow-sm"><Activity size={20}/></div>
-                    <span className="text-xs font-bold text-teal-800">Pump Log</span>
-                 </button>
-                 {/* Bottle */}
-                 <button onClick={() => handlePremiumFeature('bottle')} className="bg-blue-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-blue-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm"><Milk size={20}/></div>
-                    <span className="text-xs font-bold text-blue-800">Bottle Feed</span>
-                 </button>
-                 {/* Solids */}
-                 <button onClick={() => handlePremiumFeature('solids')} className="bg-orange-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-orange-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-orange-600 shadow-sm"><Utensils size={20}/></div>
-                    <span className="text-xs font-bold text-orange-800">Solids</span>
-                 </button>
-                 {/* Mood */}
-                 <button onClick={() => handlePremiumFeature('mood')} className="bg-pink-50 p-4 rounded-2xl flex flex-col items-center gap-2 border border-pink-100 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-pink-600 shadow-sm"><Smile size={20}/></div>
-                    <span className="text-xs font-bold text-pink-800">Baby Mood</span>
-                 </button>
-            </div>
-            
-            {/* Tummy Time Widget */}
-            <div className="mt-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-4 flex items-center justify-between shadow-sm border border-green-100" onClick={() => !isPremium && triggerUpgrade()}>
-                <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-sm"><Timer size={20}/></div>
-                   <div>
-                      <span className="text-xs font-bold text-green-800 block uppercase tracking-wide">Tummy Time</span>
-                      <span className="font-mono text-xl text-slate-700 font-bold">{formatTime(tummyTimer)}</span>
-                   </div>
-                </div>
-                <button onClick={() => handlePremiumFeature('tummy')} className={`w-10 h-10 rounded-full flex items-center justify-center text-white shadow-md ${isTummyActive ? 'bg-green-600' : 'bg-green-400'}`}>
-                   {isTummyActive ? <Pause size={18}/> : <Play size={18}/>}
-                </button>
-            </div>
-
           <div className="mt-8" id="tracker-history">
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-4 px-2">History</h3>
             <div className="space-y-2">
@@ -1199,30 +957,18 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                       log.type === 'feed' ? 'bg-pink-100 text-pink-500' : 
                       log.type === 'sleep' ? 'bg-indigo-100 text-indigo-500' :
                       log.type === 'pump' ? 'bg-teal-100 text-teal-500' :
-                      log.type === 'bottle' ? 'bg-blue-100 text-blue-500' :
-                      log.type === 'solids' ? 'bg-orange-100 text-orange-500' :
-                      log.type === 'mood' ? 'bg-pink-100 text-pink-500' :
-                      log.type === 'tummy_time' ? 'bg-green-100 text-green-500' :
                       'bg-amber-100 text-amber-500'
                     }`}>
                       {log.type === 'feed' ? <Timer size={14} /> : 
                        log.type === 'sleep' ? <MoonStar size={14} /> :
-                       log.type === 'pump' ? <Activity size={14} /> :
-                       log.type === 'bottle' ? <Milk size={14} /> :
-                       log.type === 'solids' ? <Utensils size={14} /> :
-                       log.type === 'mood' ? <Smile size={14} /> :
-                       log.type === 'tummy_time' ? <Timer size={14} /> :
+                       log.type === 'pump' ? <Milk size={14} /> :
                        <Baby size={14} />}
                     </div>
                     <div>
                       <p className="font-bold text-slate-700 capitalize text-sm">
                         {log.type === 'feed' ? `${log.side} side feed` : 
                          log.type === 'sleep' ? 'Sleep Session' :
-                         log.type === 'pump' ? `${log.amount || (parseInt(log.leftAmount || 0) + parseInt(log.rightAmount || 0))}oz Pump` :
-                         log.type === 'bottle' ? `${log.amount}oz ${log.subtype}` :
-                         log.type === 'solids' ? `Solid: ${log.food}` :
-                         log.type === 'mood' ? `Mood: ${log.value}` :
-                         log.type === 'tummy_time' ? 'Tummy Time' :
+                         log.type === 'pump' ? 'Pump Session' :
                          `${log.subtype} diaper`}
                       </p>
                       <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
@@ -1230,231 +976,164 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                   </div>
                   {log.duration && <span className="font-mono text-sm text-slate-500 font-bold">{formatTime(log.duration)}</span>}
                 </div>
-            ))}
-            {!isPremium && logs.length > visibleLogs.length && (
+              ))}
+              {!isPremium && logs.length > visibleLogs.length && (
                   <button onClick={triggerUpgrade} className="w-full py-4 text-purple-600 font-bold text-sm bg-purple-50 rounded-xl hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">
                       <Lock size={16} /> View Full History (Premium)
                   </button>
-            )}
-        </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-
-      <TrackerModal isOpen={!!activeModal} onClose={() => setActiveModal(null)} type={activeModal} addLog={addLog} />
     </div>
   );
 };
-// ---------- HomeScreen ----------
-const HomeScreen = ({ user, setTab, setShowBooking }) => {
-  const latestPostThumb = APP_CONTENT?.images?.latestPostThumb || '/placeholder.jpg';
-  const slideshowImages = APP_CONTENT?.images?.slideshow || [];
-  const brandLogo = APP_CONTENT?.brand?.logo || '/placeholder-logo.png';
-  const insuranceLink = APP_CONTENT?.links?.insurance || '#';
 
-  return (
-    <>
-      <div className="pb-32 animate-in fade-in duration-700">
-        <SlideshowHeader images={slideshowImages}>
-          <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
-            <div className="bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-sm">
-              <img src={brandLogo} className="w-8 h-8 object-contain" alt="logo" />
-            </div>
-          </div>
-          <div className="absolute bottom-0 left-0 w-full p-8 text-white">
-            <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">
-              Welcome Back, {user?.displayName?.split(' ')[0] || 'Mama'}
-            </h1>
-            <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">
-              Your Breastfeeding Journey continues here.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setTab('track')}
-                className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"
-              >
-                <Timer size={14} /> Track
-              </button>
-              <button
-                onClick={() => setShowBooking(true)}
-                className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"
-              >
-                <Calendar size={14} /> Book
-              </button>
-            </div>
-          </div>
-        </SlideshowHeader>
-
-        <div className="px-6 mt-8">
-          <div className="flex justify-between items-end mb-6">
-            <h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3>
-          </div>
-          <div className="space-y-4">
-            <TipsCarousel />
-            <div
-              onClick={() => setTab('learn')}
-              className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all"
-            >
-              <div className="relative z-10">
-                <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">
-                  Latest Post
-                </div>
-                <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
-                <p className="text-slate-600 text-sm">Read the full guide.</p>
-              </div>
-              <SafeImage
-                src={latestPostThumb}
-                className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700"
-              />
-            </div>
-            <div
-              onClick={() => window.open(insuranceLink, '_blank')}
-              className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center"
-            >
-              <div>
-                <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
-                <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
-              </div>
-              <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm">
-                <ShieldCheck className="text-teal-600" size={24} />
-              </div>
-            </div>
-          </div>
+const HomeScreen = ({ user, setTab, setShowBooking }) => (
+  <div className="pb-32 animate-in fade-in duration-700">
+    <SlideshowHeader images={APP_CONTENT.images.slideshow}>
+      <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
+        <div className="bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-sm">
+           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
         </div>
       </div>
-    </>
-  );
-};
+      <div className="absolute bottom-0 left-0 w-full p-8 text-white">
+        <h1 className="text-3xl font-heading font-bold mb-2 leading-tight drop-shadow-md">Welcome Back, {user.displayName?.split(' ')[0] || 'Mama'}</h1>
+        <p className="text-white/90 text-sm font-medium max-w-[280px] leading-relaxed mb-6">Your Breastfeeding Journey continues here.</p>
+        <div className="flex gap-3">
+          <button onClick={() => setTab('track')} className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform flex items-center gap-2"><Timer size={14}/> Track</button>
+          <button onClick={() => setShowBooking(true)} className="bg-purple-600/30 backdrop-blur border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-600/50 transition-colors flex items-center gap-2"><Calendar size={14}/> Book</button>
+        </div>
+      </div>
+    </SlideshowHeader>
 
-// ---------- BookScreen ----------
+    <div className="px-6 mt-8">
+      <div className="flex justify-between items-end mb-6">
+        <h3 className="font-heading font-bold text-2xl text-slate-800">For You</h3>
+      </div>
+      <div className="space-y-4">
+        <TipsCarousel />
+        <div onClick={() => setTab('learn')} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all">
+          <div className="relative z-10">
+             <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Latest Post</div>
+             <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
+             <p className="text-slate-600 text-sm">Read the full guide.</p>
+          </div>
+          <SafeImage src={APP_CONTENT.images.latestPostThumb} className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
+        </div>
+        <div onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center">
+           <div>
+              <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
+              <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
+           </div>
+           <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm"><ShieldCheck className="text-teal-600" size={24} /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const BookScreen = () => {
-  const consults = (APP_CONTENT?.services || []).filter(s => s?.type === 'consult');
-  const classes = (APP_CONTENT?.services || []).filter(s => s?.type === 'class');
-  const servicesHeader = APP_CONTENT?.images?.servicesHeader || '/placeholder.jpg';
+  const consults = APP_CONTENT.services.filter(s => s.type === 'consult');
+  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
-      <SectionHero image={servicesHeader} title="Services" subtitle="Compassionate Breastfeeding Care for you & baby." />
+      <SectionHero 
+        image={APP_CONTENT.images.servicesHeader} 
+        title="Services" 
+        subtitle="Compassionate Breastfeeding Care for you & baby."
+      />
       <div className="px-6 space-y-6 mt-6">
-        {consults.length > 0 && (
-          <div>
-            <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4">Consultations</h3>
-            <div className="space-y-4">
-              {consults.map(s => (
-                <div
-                  key={s.id}
-                  className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1"
-                >
-                  <div className="h-40 relative overflow-hidden">
-                    <SafeImage
-                      src={s.img || '/placeholder.jpg'}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
-                    />
-                    <div className="absolute top-4 right-4">
-                      <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
-                        {s.price || ''}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title || ''}</h3>
-                    <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc || ''}</p>
-                    {s.link && (
-                      <button
-                        onClick={() => window.open(s.link, '_blank')}
-                        className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2"
-                      >
-                        View Details <ExternalLink size={14} />
-                      </button>
-                    )}
-                  </div>
+        <div>
+          <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4">Consultations</h3>
+          <div className="space-y-4">
+            {consults.map(s => (
+              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
+                <div className="h-40 relative overflow-hidden">
+                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
                 </div>
-              ))}
-            </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-purple-50 text-purple-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">View Details <ExternalLink size={14} /></button>
+                </div>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
+
+        <div>
+          <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4 pt-4 border-t border-slate-100">Virtual Classes</h3>
+          <div className="space-y-4">
+            {classes.map(s => (
+              <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
+                <div className="h-40 relative overflow-hidden">
+                  <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
+                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed mb-6">{s.desc}</p>
+                  <button onClick={() => window.open(s.link, '_blank')} className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-teal-100 transition-colors flex items-center justify-center gap-2">Message to Schedule <ExternalLink size={14} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
-// ---------- LibraryScreen ----------
 const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
   const isPremium = userData?.tier === 'premium';
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const classes = (APP_CONTENT?.services || []).filter(s => s?.type === 'class');
-  const resourcesHeader = APP_CONTENT?.images?.resourcesHeader || '/placeholder.jpg';
-  const wpApiUrl = APP_CONTENT?.settings?.wpApiUrl || null;
+  const [filter, setFilter] = useState('all');
+  const classes = APP_CONTENT.services.filter(s => s.type === 'class');
 
   useEffect(() => {
     const fetchPosts = async () => {
-      if (!wpApiUrl) {
-        setPosts(APP_CONTENT?.wpPosts || []);
-        setLoading(false);
-        return;
-      }
       try {
-        const res = await fetch(wpApiUrl);
+        const res = await fetch(APP_CONTENT.settings.wpApiUrl);
         const data = await res.json();
         const loadedPosts = data.map(post => ({
           id: post.id,
-          title: post.title?.rendered || '',
-          excerpt: (post.excerpt?.rendered || '').replace(/<[^>]+>/g, '').substring(0, 100) + '...',
-          content: post.content?.rendered || '',
-          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT?.images?.library || '/placeholder.jpg',
-          link: post.link || '#',
-          locked: Array.isArray(post.acf?.content_tier)
-            ? post.acf.content_tier.some(item =>
-                typeof item === 'string'
-                  ? item.toLowerCase().includes('premium')
-                  : (item.value?.toLowerCase().includes('premium') || item.label?.toLowerCase().includes('premium'))
-              )
-            : (post.acf?.content_tier || '').toLowerCase().includes('premium')
+          title: post.title.rendered,
+          excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
+          content: post.content.rendered,
+          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
+          link: post.link,
+          locked: post.acf?.content_tier === 'premium' 
         }));
         setPosts(loadedPosts);
       } catch (e) {
-        console.error('WP Fetch Error', e);
-        setPosts(APP_CONTENT?.wpPosts || []);
+        console.error("WP Fetch Error", e);
+        setPosts(APP_CONTENT.wpPosts);
       } finally {
         setLoading(false);
       }
     };
     fetchPosts();
-  }, [wpApiUrl]);
+  }, []);
+
+  const filteredPosts = posts.filter(p => {
+    if (filter === 'all') return true;
+    if (filter === 'basic') return !p.locked;
+    if (filter === 'premium') return p.locked;
+    return true;
+  });
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
-      <SectionHero image={resourcesHeader} title="Resources" subtitle="Expert advice from the blog." />
-
-      {/* Virtual Classes Section */}
-      {classes.length > 0 && (
-        <div className="px-6 mt-8">
-          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
-          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
-            {classes.map(c => (
-              <div
-                key={c.id}
-                onClick={() => c.link && window.open(c.link, '_blank')}
-                className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer"
-              >
-                <SafeImage
-                  src={c.img || '/placeholder.jpg'}
-                  className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
-                  <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">
-                    Virtual
-                  </span>
-                  <h4 className="text-white font-bold text-xs leading-tight">{c.title?.replace('Class: ', '') || ''}</h4>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};  
+      <SectionHero 
+        image={APP_CONTENT.images.resourcesHeader} 
+        title="Resources" 
+        subtitle="Expert advice from the blog."
+      />
       
       {/* Upcoming Classes Section */}
       <div className="px-6 mt-8">
@@ -1472,61 +1151,45 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          </div>
       </div>
       
-      {/* Educational Blogs - UPDATED LOGIC */}
+      {/* Educational Blogs - Moved Up */}
       <div className="px-6 mt-8">
         <div className="flex justify-between items-end mb-2">
             <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
-             {/* Removed filter buttons */}
+            <div className="flex gap-2 text-xs font-bold text-purple-600">
+                <button onClick={() => setFilter('all')} className={filter === 'all' ? 'underline' : 'opacity-50'}>All</button>
+                <button onClick={() => setFilter('basic')} className={filter === 'basic' ? 'underline' : 'opacity-50'}>Free</button>
+                <button onClick={() => setFilter('premium')} className={filter === 'premium' ? 'underline' : 'opacity-50'}>Prem</button>
+            </div>
         </div>
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
-            {posts.map((post) => {
-              const isLockedForUser = post.locked && !isPremium;
-              
-              return (
-                <div key={post.id} className="min-w-[280px] bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex flex-col gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
-                    <div className="w-full h-32 rounded-2xl overflow-hidden shrink-0 relative">
-                      {/* Blur Effect if Locked */}
-                      <SafeImage src={post.image} className={`w-full h-full object-cover transition-all duration-500 ${isLockedForUser ? 'blur-[3px] scale-105' : ''}`} />
-                      
-                      {/* Lock Overlay */}
-                      {isLockedForUser && (
-                         <div className="absolute inset-0 flex items-center justify-center bg-black/10 backdrop-blur-[1px]">
-                             <div className="bg-white/90 p-3 rounded-full shadow-lg">
-                                 <Lock size={20} className="text-slate-400" />
-                             </div>
-                         </div>
-                      )}
-
-                      {/* Premium Badge - Always show if premium content */}
-                      {post.locked && (
-                        <div className="absolute top-2 left-2 bg-gradient-to-r from-amber-100 to-yellow-200 text-yellow-800 text-[10px] font-bold px-2 py-1 rounded-full shadow-sm flex items-center gap-1 border border-yellow-300 z-10">
-                            <Star size={8} fill="currentColor" /> Premium
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="flex-1" onClick={() => {
-                      if (isLockedForUser) triggerUpgrade();
-                      else setViewingPost(post);
-                    }}>
-                      <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2 line-clamp-2">{post.title}</h4>
-                      <div className="flex justify-between items-center mt-2">
-                          <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
-                      </div>
-                    </div>
-                    
-                    <button 
-                      onClick={(e) => {
-                          e.stopPropagation();
-                          toggleSavedPost(post.id);
-                      }}
-                      className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
-                    >
-                      <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
-                    </button>
+            {filteredPosts.map((post) => (
+            <div key={post.id} className="min-w-[280px] bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex flex-col gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
+                <div className="w-full h-32 rounded-2xl overflow-hidden shrink-0">
+                <SafeImage src={post.image} className="w-full h-full object-cover" />
                 </div>
-              );
-            })}
+                <div className="flex-1" onClick={() => {
+                if (post.locked && !isPremium) triggerUpgrade();
+                else setViewingPost(post);
+                }}>
+                <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2 line-clamp-2">{post.title}</h4>
+                <div className="flex justify-between items-center mt-2">
+                    <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
+                    {post.locked && !isPremium && (
+                    <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
+                    )}
+                </div>
+                </div>
+                <button 
+                onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSavedPost(post.id);
+                }}
+                className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
+                >
+                <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
+                </button>
+            </div>
+            ))}
         </div>
       </div>
 
@@ -1534,7 +1197,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
       <div className="px-6 mt-8">
         <div className="relative bg-gradient-to-r from-purple-200/90 via-purple-100/60 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-purple-100/50">
           <div className="absolute inset-0">
-             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover opacity-60" />
+             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover" />
              <div className="absolute inset-0 bg-gradient-to-r from-purple-100/90 via-purple-50/70 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
@@ -1546,7 +1209,7 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
               Have a quick question or need personalized advice? Reach out directly through the secure portal.
             </p>
             <div className="flex items-center gap-4">
-               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-purple-800 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Go to Secure Portal</button>
+               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-purple-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Go to Secure Portal</button>
                <MessageCircle className="text-purple-600 animate-pulse" size={24} />
             </div>
           </div>
@@ -1603,28 +1266,8 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   const fileInputRef = useRef(null);
   const isPremium = userData?.tier === 'premium';
   
-  // Local state for smooth slider
-  const [progress, setProgress] = useState(userData?.journeyProgress || 0);
-
-  const [weightInput, setWeightInput] = useState('');
-
-  // Debounced save for slider
-  useEffect(() => {
-    if (!userData) return;
-    const timer = setTimeout(() => {
-        // Only update if value actually changed and data is loaded
-        if (progress !== userData.journeyProgress) {
-            updateUser({ journeyProgress: progress });
-        }
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [progress, userData]); // Added userData to deps
-
-  // Handle journal entry
-  const { entries, addEntry } = useJournalData(user?.uid);
-  const [showJournal, setShowJournal] = useState(false);
-
   const [fullSavedPosts, setFullSavedPosts] = useState([]);
+  const [weightInput, setWeightInput] = useState('');
   
   useEffect(() => {
     const loadSaved = async () => {
@@ -1664,11 +1307,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     }
   };
 
-  const handleProgressUpdate = (val) => {
-    // Optimistic update for UI smoothness
-    setProgress(Number(val));
-  };
-  
   const handleGrowthLog = () => {
     if (!weightInput) return;
     const newGrowth = [{date: new Date().toLocaleDateString(), weight: weightInput}, ...(userData?.growth || [])];
@@ -1684,7 +1322,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
 
-  // Prevent crash if user data is missing (this stops the white screen!)
+  // Safety check for rendering to prevent white screen
   if (!user || !userData) return <div className="min-h-screen flex items-center justify-center text-purple-400 font-bold">Loading Profile Data...</div>; 
 
   return (
@@ -1757,24 +1395,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
              {(!userData?.growth || userData.growth.length === 0) && (
                <p className="text-xs text-center text-slate-400 italic">Enter weight to track against WHO standards.</p>
              )}
-          </div>
-        )}
-        
-        {/* PREMIUM STASH INVENTORY */}
-        {isPremium && (
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-50">
-             <div className="flex items-center gap-2 mb-4">
-               <Snowflake className="text-teal-500" size={20} />
-               <h3 className="font-heading font-bold text-lg text-slate-800">Stash Inventory</h3>
-             </div>
-             <div className="flex items-center justify-between bg-slate-50 p-4 rounded-2xl">
-                 <span className="text-sm font-medium text-slate-600">Total Freezer Bags</span>
-                 <div className="flex items-center gap-4">
-                    <button onClick={() => updateUser({stashCount: Math.max(0, (userData?.stashCount || 0) - 1)})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
-                    <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
-                    <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
-                 </div>
-             </div>
           </div>
         )}
 
@@ -1886,7 +1506,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         </button>
       </div>
 
-      <JournalModal isOpen={showJournal} onClose={() => setShowJournal(false)} addEntry={addEntry} />
       <BackToTop />
     </div>
   );
