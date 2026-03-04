@@ -877,14 +877,33 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
       <div className="relative z-10 pt-48">
         
         {/* PREMIUM FEATURES SECTION */}
-        {isPremium && (
-          <div className="px-6 mb-6">
-            <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
-               <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
-                 <Sparkles size={18} className="text-purple-500" /> Premium Tools
-               </div>
+{isPremium && (
+  <div className="px-6 mb-6">
+    <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
+        <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
+          <Sparkles size={18} className="text-purple-500" /> Premium Tools
+        </div>
+
+        {/* Daily Production Summary */}
+        <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
+          <div>
+            <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
+            <p className="text-sm font-medium text-slate-700">
+              Total Pumped Today: <strong className="text-teal-700">
+                {logs
+                  .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
+                  .reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)} oz
+              </strong>
+            </p>
+          </div>
+          <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
+             <Droplets size={18} />
+          </div>
+        </div>
+        
+        {/* Smart Reminder */}
                
-               {/* Smart Reminder */}
+          
                <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
                  <div>
                    <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
