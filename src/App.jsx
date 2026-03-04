@@ -961,14 +961,63 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
             </button>
           </div>
 
-          <div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 flex justify-between items-center shadow-lg border border-teal-100">
-             <div className="flex items-center gap-3">
-               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm"><Milk size={20} /></div>
-               <span className="font-bold text-teal-800 text-sm">Log Pump Session</span>
-             </div>
-             <button onClick={() => addLog({ type: 'pump', amount: '3oz' })} className="bg-teal-200 text-teal-800 px-4 py-2 rounded-lg text-xs font-bold uppercase shadow-sm hover:bg-teal-300">+ Log</button>
-          </div>
+         {/* Pump Log Session */}
+<div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 shadow-lg border border-teal-100">
+  <div className="flex flex-col gap-4">
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm">
+          <Milk size={20} />
+        </div>
+        <span className="font-bold text-teal-800 text-sm">Log Pump Session</span>
+      </div>
+      {!isPremium && (
+        <span className="bg-teal-100 text-teal-600 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
+          <Lock size={10} /> Premium
+        </span>
+      )}
+    </div>
 
+    <div className="flex gap-2">
+      <input
+        type="number"
+        placeholder="Oz"
+        id="pumpAmount"
+        disabled={!isPremium}
+        className={`flex-1 bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none transition-opacity ${
+          !isPremium ? 'opacity-50 cursor-not-allowed' : 'focus:ring-2 ring-teal-200'
+        }`}
+        onFocus={(e) => {
+          if (!isPremium) {
+            e.target.blur();
+            triggerUpgrade();
+          }
+        }}
+      />
+      <button
+        onClick={() => {
+          if (!isPremium) {
+            triggerUpgrade();
+            return;
+          }
+          const val = document.getElementById('pumpAmount').value;
+          if (!val) return;
+          addLog({ type: 'pump', amount: `${val}oz` });
+          document.getElementById('pumpAmount').value = '';
+        }}
+        className="bg-teal-200 text-teal-800 px-6 py-3 rounded-xl text-xs font-bold uppercase shadow-sm hover:bg-teal-300 transition-all active:scale-95"
+      >
+        + Log
+      </button>
+    </div>
+    
+    {!isPremium && (
+      <p className="text-[10px] text-teal-600/70 font-medium text-center italic">
+        Upgrade to track production volume
+      </p>
+    )}
+  </div>
+</div>
           <div className="grid grid-cols-2 gap-4">
             <button onClick={() => addLog({ type: 'diaper', subtype: 'wet' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-blue-50 transition-colors shadow-lg shadow-blue-100/50 group">
               <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform"><Droplets size={24} /></div>
