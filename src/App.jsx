@@ -1048,12 +1048,15 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                     </div>
                     <div>
                       <p className="font-bold text-slate-700 capitalize text-sm">
-                        {log.type === 'feed' ? `${log.side} side feed` : 
-                         log.type === 'sleep' ? 'Sleep Session' :
-                         log.type === 'pump' ? 'Pump Session' :
-                         `${log.subtype} diaper`}
-                      </p>
-                      <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+  {log.type === 'feed' ? `${log.side} side feed` : 
+   log.type === 'sleep' ? 'Sleep Session' :
+   log.type === 'pump' ? (
+     <span className="flex items-center gap-1">
+       Pump Session {log.amount && <strong className="text-teal-600">({log.amount})</strong>}
+     </span>
+   ) :
+   `${log.subtype} diaper`}
+</p>                      <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
                     </div>
                   </div>
                   {log.duration && <span className="font-mono text-sm text-slate-500 font-bold">{formatTime(log.duration)}</span>}
