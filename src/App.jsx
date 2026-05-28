@@ -70,7 +70,7 @@ const APP_CONTENT = {
       title: "Mini-Consult",
       price: "Book Now",
       desc: "Virtual or Telephone support for quick questions.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/09/Mini-Consult-header.png",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/Mini-Consult-header.png",
       link: "https://lactationlotus.com/mini-consult/",
       type: "consult"
     },
