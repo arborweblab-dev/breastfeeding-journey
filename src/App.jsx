@@ -88,7 +88,7 @@ const APP_CONTENT = {
       title: "Virtual Prenatal Consultation",
       price: "Book Now",
       desc: "Expert guidance to get ready for baby, online.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/09/pexels-garonpiceli-2100337-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/ryan-franco-8r1hxU8OfXA-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/prenatal-lactation-virtual/",
       type: "consult"
     },
