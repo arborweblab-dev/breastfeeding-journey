@@ -97,7 +97,7 @@ const APP_CONTENT = {
       title: "In-Home Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Comprehensive support for new parents.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-helenalopes-7943124-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/david-veksler-7KqvW3hfas8-unsplash-scaled-1.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/",
       type: "consult"
     },
@@ -106,7 +106,7 @@ const APP_CONTENT = {
       title: "In-Home Postpartum (Returning Family)",
       price: "Book Now",
       desc: "Support for your growing family.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491724-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/jonathan-borba-2pVNBlcthjs-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/",
       type: "consult"
     },
