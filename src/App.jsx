@@ -48,9 +48,9 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
-    trackerHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-jon-li-1235669-2676166-scaled.jpg", 
+    trackerHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-rdne-6849532-scaled.jpg", 
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
-    servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-lactation-services-image-1.png", 
+    servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/Dee-Miller-with-family-scaled.jpg", 
     resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/jonathan-borba-4ZnH2TqDnqQ-unsplash-scaled.jpg",
     askDeeHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Dee-Miller-IBCLC-Ask-Dee.png",
     latestPostThumb: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491724-scaled.jpg",
