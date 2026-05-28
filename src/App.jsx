@@ -142,7 +142,7 @@ const APP_CONTENT = {
       title: "In-Home Follow-Up Consult",
       price: "Book Now",
       desc: "Adjusting the plan in person.",
-      img: "hhttps://lactationlotus.com/wp-content/uploads/2026/05/nappy-oebe5rDk4QU-unsplash-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/nappy-oebe5rDk4QU-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
@@ -179,7 +179,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.pnghttps://lactationlotus.com/wp-content/uploads/2026/05/pexels-shvetsa-11369288-scaled.jpg", 
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-shvetsa-11369288-scaled.jpg", 
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", // Updated Link
       type: "class"
     }
