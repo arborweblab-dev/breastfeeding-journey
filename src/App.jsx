@@ -76,10 +76,10 @@ const APP_CONTENT = {
     },
     {
       id: "prenatal-home",
-      title: "In-Home Prenatal Consultant",
+      title: "In-Home Prenatal Consultation",
       price: "Book Now",
       desc: "Prepare for your journey in the comfort of your home.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/omurden-cengiz-G2iJF_aUws-unsplash-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/omurden-cengiz-G2iJF_aUws-unsplash-scaled-1.jpg",
       link: "https://lactationlotus.com/prenatal-lactation-home-visit/",
       type: "consult"
     },
