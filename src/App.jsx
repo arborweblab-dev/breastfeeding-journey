@@ -30,7 +30,6 @@ const APP_CONTENT = {
   },
   links: {
     upgradePage: "https://lactationlotus.com/product/premium-membership", 
-    booking: "https://intakeq.com/booking/YOUR_ID",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
     securePortal: "https://lotuslactation.intakeq.com/portal",
