@@ -133,7 +133,7 @@ const APP_CONTENT = {
       title: "Virtual Follow-Up Visit",
       price: "Book Now",
       desc: "Check-in on your progress.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-jonathanborba-3279208-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2025/11/pexels-rdne-6849487-scaled-1.jpg",
       link: "https://lactationlotus.com/virtual-follow-up-consultation/",
       type: "consult"
     },
@@ -142,7 +142,7 @@ const APP_CONTENT = {
       title: "In-Home Follow-Up Consult",
       price: "Book Now",
       desc: "Adjusting the plan in person.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/09/pexels-ekaterina-bolovtsova-4868548-scaled.jpg",
+      img: "hhttps://lactationlotus.com/wp-content/uploads/2026/05/nappy-oebe5rDk4QU-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult"
     },
@@ -152,7 +152,7 @@ const APP_CONTENT = {
       title: "Class: Birth & Breastfeeding Basics",
       price: "Message to Schedule",
       desc: "Private virtual session with Dee. Schedule at your convenience.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-4.png",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/alexander-grey-ZTSiID1W7-o-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/",
       type: "class"
     },
@@ -179,7 +179,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.png", 
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/lotus-image-9.pnghttps://lactationlotus.com/wp-content/uploads/2026/05/pexels-shvetsa-11369288-scaled.jpg", 
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", // Updated Link
       type: "class"
     }
