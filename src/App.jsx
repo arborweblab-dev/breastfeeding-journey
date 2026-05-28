@@ -1565,13 +1565,7 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
         <div>
            <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Support</h3>
            <div className="space-y-3">
-             <button onClick={() => window.open(https://lactationlotus.com/wp-content/uploads/2026/05/Dee-Miller.png, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
-               <div className="flex items-center gap-3">
-                 <Calendar className="text-teal-600" size={20} />
-                 <span className="font-bold text-slate-700 text-sm">My Bookings</span>
-               </div>
-               <ExternalLink className="text-slate-400" size={16} />
-             </button>
+             
              <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
                <div className="flex items-center gap-3">
                  <Globe className="text-teal-600" size={20} />
