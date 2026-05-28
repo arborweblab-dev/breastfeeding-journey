@@ -22,7 +22,7 @@ const APP_CONTENT = {
   brand: {
     name: "My Journey",
     consultant: "Dee Miller",
-    logo: "https://lactationlotus.com/wp-content/uploads/2025/08/lotus-lactation-icon.png", 
+    logo: "https://lactationlotus.com/wp-content/uploads/2026/05/lotus-lactation-icon.png", 
   },
   settings: {
     accessCode: "LOTUS-VIP", 
