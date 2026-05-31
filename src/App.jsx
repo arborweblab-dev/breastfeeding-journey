@@ -114,7 +114,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Expert care via secure video chat.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/jonathan-borba-4ZnH2TqDnqQ-unsplash-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/02/luiza-braun-3FtqZ3r31YQ-unsplash-scaled-1.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/",
       type: "consult"
     },
@@ -160,7 +160,7 @@ const APP_CONTENT = {
       title: "Class: Virtual Prenatal Breastfeeding",
       price: "Message to Schedule",
       desc: "Learn the fundamentals before baby arrives.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/10/pexels-william-fortunato-6392810-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-mikhail-nilov-8342535-scaled.jpg",
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
       type: "class"
     },
@@ -169,7 +169,7 @@ const APP_CONTENT = {
       title: "Class: Newborn & Postpartum Care",
       price: "Message to Schedule",
       desc: "What to expect in the 4th trimester.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491340-scaled.jpg",
+      img: "https://lactationlotus.com/wp-content/uploads/2026/05/luiza-braun-aG-RdY4EjMk-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
       type: "class"
     },
