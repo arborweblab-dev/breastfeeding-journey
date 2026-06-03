@@ -884,21 +884,27 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
         </div>
 
         {/* Daily Production Summary */}
-        <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
-          <div>
-            <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
-            <p className="text-sm font-medium text-slate-700">
-              Total Pumped Today: <strong className="text-teal-700">
-                {logs
-                  .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
-                  .reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)} oz
-              </strong>
-            </p>
-          </div>
-          <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
-             <Droplets size={18} />
-          </div>
-        </div>
+        {/* Daily Production Summary */}
+<div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
+  <div>
+    <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
+    <p className="text-sm font-medium text-slate-700">
+      Total Pumped Today: <strong className="text-teal-700">
+        {logs
+          .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
+          .reduce((acc, curr) => {
+            const left = parseFloat(curr.leftAmount || 0);
+            const right = parseFloat(curr.rightAmount || 0);
+            const legacyTotal = !curr.leftAmount && !curr.rightAmount ? parseFloat(curr.amount || 0) : 0;
+            return acc + left + right + legacyTotal;
+          }, 0)} oz
+      </strong>
+    </p>
+  </div>
+  <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
+     <Droplets size={18} />
+  </div>
+</div>
         
         {/* Smart Reminder */}
                
@@ -980,6 +986,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
           </div>
 
          {/* Pump Log Session */}
+{/* Upgraded Pump & Supplement Log Session */}
 <div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 shadow-lg border border-teal-100">
   <div className="flex flex-col gap-4">
     <div className="flex items-center justify-between">
@@ -987,7 +994,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
         <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm">
           <Milk size={20} />
         </div>
-        <span className="font-bold text-teal-800 text-sm">Log Pump Session</span>
+        <span className="font-bold text-teal-800 text-sm">Log Pump & Output</span>
       </div>
       {!isPremium && (
         <span className="bg-teal-100 text-teal-600 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
@@ -996,44 +1003,78 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
       )}
     </div>
 
-    <div className="flex gap-2">
+    {/* Dual Input for Left and Right Side Pumping */}
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <label className="text-[10px] font-bold text-teal-700 block mb-1 px-1">Left Side (oz)</label>
+        <input
+          type="number"
+          step="0.1"
+          placeholder="0.0"
+          id="pumpLeft"
+          disabled={!isPremium}
+          className="w-full bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none disabled:opacity-50 focus:ring-2 ring-teal-200"
+          onFocus={(e) => !isPremium && (e.target.blur(), triggerUpgrade())}
+        />
+      </div>
+      <div>
+        <label className="text-[10px] font-bold text-teal-700 block mb-1 px-1">Right Side (oz)</label>
+        <input
+          type="number"
+          step="0.1"
+          placeholder="0.0"
+          id="pumpRight"
+          disabled={!isPremium}
+          className="w-full bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none disabled:opacity-50 focus:ring-2 ring-teal-200"
+          onFocus={(e) => !isPremium && (e.target.blur(), triggerUpgrade())}
+        />
+      </div>
+    </div>
+
+    <button
+      onClick={() => {
+        if (!isPremium) { triggerUpgrade(); return; }
+        const leftVal = document.getElementById('pumpLeft').value;
+        const rightVal = document.getElementById('pumpRight').value;
+        if (!leftVal && !rightVal) return;
+        
+        addLog({ 
+          type: 'pump', 
+          leftAmount: leftVal ? `${leftVal}oz` : '0oz', 
+          rightAmount: rightVal ? `${rightVal}oz` : '0oz'
+        });
+        
+        document.getElementById('pumpLeft').value = '';
+        document.getElementById('pumpRight').value = '';
+      }}
+      className="w-full bg-teal-200 text-teal-800 py-3 rounded-xl text-xs font-bold uppercase shadow-sm hover:bg-teal-300 transition-all active:scale-95"
+    >
+      + Log Split Pump Session
+    </button>
+    
+    <div className="border-t border-teal-100/50 my-1"></div>
+
+    {/* Quick Log Supplement Bottle (Available on Free Tier) */}
+    <div className="flex gap-2 items-center">
       <input
         type="number"
-        placeholder="Oz"
-        id="pumpAmount"
-        disabled={!isPremium}
-        className={`flex-1 bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none transition-opacity ${
-          !isPremium ? 'opacity-50 cursor-not-allowed' : 'focus:ring-2 ring-teal-200'
-        }`}
-        onFocus={(e) => {
-          if (!isPremium) {
-            e.target.blur();
-            triggerUpgrade();
-          }
-        }}
+        step="0.5"
+        placeholder="Bottle Supplement (oz)"
+        id="bottleAmount"
+        className="flex-1 bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none focus:ring-2 ring-teal-200"
       />
       <button
         onClick={() => {
-          if (!isPremium) {
-            triggerUpgrade();
-            return;
-          }
-          const val = document.getElementById('pumpAmount').value;
+          const val = document.getElementById('bottleAmount').value;
           if (!val) return;
-          addLog({ type: 'pump', amount: `${val}oz` });
-          document.getElementById('pumpAmount').value = '';
+          addLog({ type: 'supplement', amount: `${val}oz` });
+          document.getElementById('bottleAmount').value = '';
         }}
-        className="bg-teal-200 text-teal-800 px-6 py-3 rounded-xl text-xs font-bold uppercase shadow-sm hover:bg-teal-300 transition-all active:scale-95"
+        className="bg-slate-100 text-slate-700 px-5 py-3 rounded-xl text-xs font-bold uppercase border border-slate-200 hover:bg-slate-200 transition-all active:scale-95"
       >
-        + Log
+        + Bottle
       </button>
     </div>
-    
-    {!isPremium && (
-      <p className="text-[10px] text-teal-600/70 font-medium text-center italic">
-        Upgrade to track production volume
-      </p>
-    )}
   </div>
 </div>
           <div className="grid grid-cols-2 gap-4">
@@ -1054,27 +1095,39 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                 <div key={log.id} className="flex justify-between items-center bg-white/60 backdrop-blur p-4 rounded-2xl border border-white/50 shadow-sm">
                   <div className="flex items-center gap-4">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      log.type === 'feed' ? 'bg-pink-100 text-pink-500' : 
-                      log.type === 'sleep' ? 'bg-indigo-100 text-indigo-500' :
-                      log.type === 'pump' ? 'bg-teal-100 text-teal-500' :
-                      'bg-amber-100 text-amber-500'
-                    }`}>
-                      {log.type === 'feed' ? <Timer size={14} /> : 
-                       log.type === 'sleep' ? <MoonStar size={14} /> :
-                       log.type === 'pump' ? <Milk size={14} /> :
-                       <Baby size={14} />}
-                    </div>
+  log.type === 'feed' ? 'bg-pink-100 text-pink-500' : 
+  log.type === 'sleep' ? 'bg-indigo-100 text-indigo-500' :
+  log.type === 'pump' ? 'bg-teal-100 text-teal-500' :
+  log.type === 'supplement' ? 'bg-purple-100 text-purple-500' :
+  'bg-amber-100 text-amber-500'
+}`}>
+  {log.type === 'feed' ? <Timer size={14} /> : 
+   log.type === 'sleep' ? <MoonStar size={14} /> :
+   log.type === 'pump' ? <Milk size={14} /> :
+   log.type === 'supplement' ? <Droplets size={14} /> :
+   <Baby size={14} />}
+</div>
                     <div>
-                      <p className="font-bold text-slate-700 capitalize text-sm">
+                      <div className="font-bold text-slate-700 capitalize text-sm">
   {log.type === 'feed' ? `${log.side} side feed` : 
    log.type === 'sleep' ? 'Sleep Session' :
+   log.type === 'supplement' ? `Bottle Feed (${log.amount})` :
    log.type === 'pump' ? (
-     <span className="flex items-center gap-1">
-       Pump Session {log.amount && <strong className="text-teal-600">({log.amount})</strong>}
-     </span>
+     <div className="flex flex-col normal-case">
+       <span className="font-bold text-sm text-slate-700">Pump Session</span>
+       {log.leftAmount && (
+         <span className="text-[11px] text-slate-500 font-medium">
+           L: <strong className="text-teal-600">{log.leftAmount}</strong> | R: <strong className="text-teal-600">{log.rightAmount}</strong>
+         </span>
+       )}
+       {!log.leftAmount && log.amount && (
+         <span className="text-[11px] text-slate-500 font-medium">Total: {log.amount}</span>
+       )}
+     </div>
    ) :
    `${log.subtype} diaper`}
-</p>                      <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+</div>
+                      <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
                     </div>
                   </div>
                   {log.duration && <span className="font-mono text-sm text-slate-500 font-bold">{formatTime(log.duration)}</span>}
