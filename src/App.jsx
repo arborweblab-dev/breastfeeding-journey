@@ -50,7 +50,7 @@ const APP_CONTENT = {
     trackerHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-rdne-6849532-scaled.jpg", 
     library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
     servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/Dee-Miller-with-family-scaled.jpg", 
-    resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/jonathan-borba-4ZnH2TqDnqQ-unsplash-scaled.jpg",
+    resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/jonathan-borba-2pVNBlcthjs-unsplash-scaled.jpg",
     askDeeHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Dee-Miller-IBCLC-Ask-Dee.png",
     latestPostThumb: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491724-scaled.jpg",
     facebookBg: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80"
