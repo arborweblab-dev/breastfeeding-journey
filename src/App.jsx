@@ -29,7 +29,7 @@ const APP_CONTENT = {
     wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=20", 
   },
   links: {
-    upgradePage: "https://lactationlotus.com/product/premium-membership", 
+    upgradePage: "https://lactationlotus.com/product/premium/", 
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
     securePortal: "https://lotuslactation.intakeq.com/portal",
