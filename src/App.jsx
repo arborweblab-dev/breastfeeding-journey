@@ -4,7 +4,7 @@ import {
   Phone, MapPin, Video, Timer, Baby, Droplets, Play, Pause, 
   CheckCircle2, LogOut, ExternalLink, Image as ImageIcon, History,
   Sparkles, ShieldCheck, Zap, ArrowRight, Mail, Key, X, Check, Camera, Palette,
-  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity, FileText, Download, Snowflake
+  Sun, Moon, Cloud, Flower2, MoonStar, Milk, Eye, EyeOff, Globe, MessageCircle, HelpCircle, ChevronDown, ChevronUp, Facebook, Lightbulb, PenTool, Book, ArrowUp, Activity, FileText, Download, Snowflake, Car
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import { 
@@ -71,7 +71,8 @@ const APP_CONTENT = {
       desc: "Virtual or Telephone support for quick questions.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/Mini-Consult-header.png",
       link: "https://lactationlotus.com/mini-consult/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: false
     },
     {
       id: "prenatal-home",
@@ -80,7 +81,8 @@ const APP_CONTENT = {
       desc: "Prepare for your journey in the comfort of your home.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/omurden-cengiz-G2iJF_aUws-unsplash-scaled-1.jpg",
       link: "https://lactationlotus.com/prenatal-lactation-home-visit/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: true
     },
     {
       id: "prenatal-virtual",
@@ -89,7 +91,8 @@ const APP_CONTENT = {
       desc: "Expert guidance to get ready for baby, online.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/ryan-franco-8r1hxU8OfXA-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/prenatal-lactation-virtual/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: false
     },
     {
       id: "postpartum-home-new",
@@ -98,7 +101,8 @@ const APP_CONTENT = {
       desc: "Comprehensive support for new parents.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/IMG_1942-scaled.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: true
     },
     {
       id: "postpartum-home-return",
@@ -107,7 +111,8 @@ const APP_CONTENT = {
       desc: "Support for your growing family.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/jonathan-borba-2pVNBlcthjs-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: true
     },
     {
       id: "postpartum-virtual-new",
@@ -116,7 +121,8 @@ const APP_CONTENT = {
       desc: "Expert care via secure video chat.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/02/luiza-braun-3FtqZ3r31YQ-unsplash-scaled-1.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: false
     },
     {
       id: "postpartum-virtual-return",
@@ -125,7 +131,8 @@ const APP_CONTENT = {
       desc: "Refresh your knowledge and troubleshoot.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/luiza-braun-UK7Td47r85o-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-virtual/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: false
     },
     {
       id: "followup-virtual",
@@ -134,7 +141,8 @@ const APP_CONTENT = {
       desc: "Check-in on your progress.",
       img: "https://lactationlotus.com/wp-content/uploads/2025/11/pexels-rdne-6849487-scaled-1.jpg",
       link: "https://lactationlotus.com/virtual-follow-up-consultation/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: false
     },
     {
       id: "followup-home",
@@ -143,7 +151,8 @@ const APP_CONTENT = {
       desc: "Adjusting the plan in person.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/nappy-oebe5rDk4QU-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
-      type: "consult"
+      type: "consult",
+      isHomeVisit: true
     },
     // CLASSES
     {
@@ -153,7 +162,8 @@ const APP_CONTENT = {
       desc: "Private virtual session with Dee. Schedule at your convenience.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/alexander-grey-ZTSiID1W7-o-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/",
-      type: "class"
+      type: "class",
+      isHomeVisit: false
     },
     {
       id: "class-prenatal",
@@ -162,7 +172,8 @@ const APP_CONTENT = {
       desc: "Learn the fundamentals before baby arrives.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-mikhail-nilov-8342535-scaled.jpg",
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
-      type: "class"
+      type: "class",
+      isHomeVisit: false
     },
     {
       id: "class-newborn",
@@ -171,7 +182,8 @@ const APP_CONTENT = {
       desc: "What to expect in the 4th trimester.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/luiza-braun-aG-RdY4EjMk-unsplash-scaled.jpg",
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
-      type: "class"
+      type: "class",
+      isHomeVisit: false
     },
     {
       id: "class-work",
@@ -179,26 +191,31 @@ const APP_CONTENT = {
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
       img: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-shvetsa-11369288-scaled.jpg", 
-      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/", // Updated Link
-      type: "class"
+      link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
+      type: "class",
+      isHomeVisit: false
     }
   ],
   faqs: [
     {
-        q: "What is an IBCLC?",
-        a: "IBCLC’s (International Board Certified Lactation Consultants) are certified healthcare professionals trained in the clinical management of breastfeeding."
+      q: "What is an IBCLC?",
+      a: "IBCLCs (International Board Certified Lactation Consultants) are certified healthcare professionals trained in the clinical management of breastfeeding."
     },
     {
-        q: "My Breastfeeding issues seem unsolvable, how can you help?",
-        a: "Dee Miller of Lotus Lactation has been assisting mothers and babies with breastfeeding for years. She's seen many complicated issues and have helped many families overcome them."
+      q: "Do you charge a travel fee for in-home consultations?",
+      a: "A flat $25 travel surcharge applies to in-home visits when drive time is 45 minutes or longer from our standard service area."
     },
     {
-        q: "Do You Accept Insurance?",
-        a: "Under the Affordable Care Act, many insurance companies are required to cover preventative lactation services without any additional costs or copays. I work with The Lactation Network for coverage of some insurance plans."
+      q: "My Breastfeeding issues seem unsolvable, how can you help?",
+      a: "Dee Miller of Lotus Lactation has been assisting mothers and babies with breastfeeding for years. She has seen many complicated issues and has helped many families overcome them."
     },
     {
-        q: "Will You Wear a Mask at our Visit?",
-        a: "I absolutely will be wearing a mask at our in-home visit. I take the healthcare of my clients and their families very seriously."
+      q: "Do You Accept Insurance?",
+      a: "Under the Affordable Care Act, many insurance companies are required to cover preventative lactation services without any additional costs or copays. I work with The Lactation Network for coverage of some insurance plans."
+    },
+    {
+      q: "Will You Wear a Mask at our Visit?",
+      a: "I absolutely will be wearing a mask at our in-home visit. I take the healthcare of my clients and their families very seriously."
     }
   ]
 };
@@ -206,7 +223,6 @@ const APP_CONTENT = {
 // ==========================================
 // 🌈 THEMES & CONFIG
 // ==========================================
-// ... (Themes remain the same)
 const THEMES = {
   default: {
     bg: "bg-[#FDFCFE]",
@@ -249,13 +265,11 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
-// ... (Auth, Tracker, Journal, Image Helpers remain the same)
 const useAuth = () => {
   const [user, setUser] = useState(null);
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check LocalStorage first for instant Premium status
   useEffect(() => {
     const cachedTier = localStorage.getItem('lotus_tier');
     if (cachedTier) {
@@ -269,12 +283,10 @@ const useAuth = () => {
         setUser(currentUser);
         if (currentUser) {
           const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
-          
           try {
             const snap = await getDoc(userRef);
             if (snap.exists()) {
               const data = snap.data();
-              // Sync local storage if needed
               if (data.tier) localStorage.setItem('lotus_tier', data.tier);
               setUserData(data);
             } else {
@@ -284,7 +296,6 @@ const useAuth = () => {
             }
           } catch (dbErr) {
             console.warn("Using default profile due to DB access:", dbErr);
-            // Don't overwrite if we have local cache
             setUserData(prev => prev || { tier: 'free', bgTheme: 'default', name: currentUser.displayName || 'Mama', savedPosts: [] });
           }
         } else {
@@ -300,7 +311,6 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  // Separate effect for real-time profile updates
   useEffect(() => {
     if (!user) return;
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
@@ -333,7 +343,7 @@ const useAuth = () => {
 
   const updateUser = async (updates) => {
     if (!user) return;
-    setUserData(prev => ({...prev, ...updates})); // Optimistic update
+    setUserData(prev => ({...prev, ...updates}));
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
@@ -349,12 +359,10 @@ const useAuth = () => {
 
   const redeemCode = async (code) => {
     if (code.trim().toUpperCase() === APP_CONTENT.settings.accessCode.toUpperCase()) {
-      // Instant Update via LocalStorage/State first
       localStorage.setItem('lotus_tier', 'premium');
       if (userData) setUserData(prev => ({ ...prev, tier: 'premium' }));
       else setUserData({ tier: 'premium' }); 
       
-      // Then try DB using setDoc with merge to ensure it never fails due to missing document
       if (user) {
          const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
          await setDoc(userRef, { tier: 'premium' }, { merge: true });
@@ -445,7 +453,7 @@ const TipsCarousel = () => {
       </div>
       <div className="flex-1">
         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">Daily Tip</h4>
-        <p className="text-sm text-slate-700 font-medium leading-relaxed animate-in fade-in duration-500 key={index}">
+        <p className="text-sm text-slate-700 font-medium leading-relaxed animate-in fade-in duration-500" key={index}>
           {APP_CONTENT.tips[index]}
         </p>
       </div>
@@ -552,15 +560,12 @@ const FAQAccordion = () => {
     );
 };
 
-
 // --- MODALS ---
-// ... (Modals remain same, using same container structure)
 
 const PostModal = ({ post, onClose }) => {
   if (!post) return null;
   return (
     <div className="fixed inset-0 z-[110] bg-white animate-in slide-in-from-bottom duration-300 flex flex-col">
-      {/* Header Image with Rounded Bottom Corners */}
       <div className="relative h-64 shrink-0">
         <SafeImage 
           src={post.image} 
@@ -580,7 +585,6 @@ const PostModal = ({ post, onClose }) => {
         </div>
       </div>
 
-      {/* Main Content Area */}
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
         <div 
           className="
@@ -595,7 +599,6 @@ const PostModal = ({ post, onClose }) => {
           dangerouslySetInnerHTML={{ __html: post.content }} 
         />
 
-        {/* UPDATED: Call to Action Section with New Link and Text */}
         <div className="mt-12 bg-purple-50 p-6 rounded-[30px] border border-purple-100 text-center">
           <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
           <p className="text-sm text-slate-500 mb-4">Book a Private Virtual Class with Dee today.</p>
@@ -617,10 +620,38 @@ const BookingModal = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in zoom-in-95 duration-300">
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
-        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4 text-center">Start Your Journey</h3>
+        <h3 className="text-xl font-heading font-bold text-slate-800 mb-2 text-center">Start Your Journey</h3>
+        <p className="text-xs text-slate-500 text-center mb-4">Schedule your personal session with Dee Miller.</p>
+        
+        {/* Extended travel fee notice in booking modal */}
+        <div className="mb-4 p-3 bg-purple-50 rounded-2xl border border-purple-100 flex items-start gap-2 text-left">
+          <Car size={16} className="text-purple-600 shrink-0 mt-0.5" />
+          <p className="text-[11px] text-purple-900 leading-snug">
+            In-home visits 45 minutes or more away include a flat $25 extended travel fee.
+          </p>
+        </div>
+
         <div className="space-y-3">
-          <button onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')} className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"><div className="flex items-center gap-3"><div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div><div className="text-left"><span className="block font-bold text-sm">Consultations</span><span className="text-[10px] opacity-90">In-home & Virtual</span></div></div><ChevronRight className="text-white/80" /></button>
-          <button onClick={() => window.open(APP_CONTENT.links.classesPage, '_blank')} className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform"><div className="flex items-center gap-3"><div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div><div className="text-left"><span className="block font-bold text-sm">Virtual Classes</span><span className="text-[10px] opacity-90">Prenatal & Postpartum</span></div></div><ChevronRight className="text-white/80" /></button>
+          <button onClick={() => window.open(APP_CONTENT.links.consultsPage, '_blank')} className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform">
+            <div className="flex items-center gap-3">
+              <div className="bg-white/20 p-2 rounded-full"><Star className="text-white" size={20} /></div>
+              <div className="text-left">
+                <span className="block font-bold text-sm">Consultations</span>
+                <span className="text-[10px] opacity-90">In-home & Virtual</span>
+              </div>
+            </div>
+            <ChevronRight className="text-white/80" />
+          </button>
+          <button onClick={() => window.open(APP_CONTENT.links.classesPage, '_blank')} className="w-full bg-gradient-to-r from-teal-400 to-emerald-400 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between group hover:scale-[1.02] transition-transform">
+            <div className="flex items-center gap-3">
+              <div className="bg-white/20 p-2 rounded-full"><BookOpen className="text-white" size={20} /></div>
+              <div className="text-left">
+                <span className="block font-bold text-sm">Virtual Classes</span>
+                <span className="text-[10px] opacity-90">Prenatal & Postpartum</span>
+              </div>
+            </div>
+            <ChevronRight className="text-white/80" />
+          </button>
         </div>
       </div>
     </div>
@@ -688,7 +719,6 @@ const UpgradeModal = ({ isOpen, onClose, onRedeem, userEmail }) => {
 
 // --- AUTH SCREEN ---
 const AuthScreen = ({ onLogin, onSignup }) => {
-  // ... (Auth screen implementation same as previous)
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -806,7 +836,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
   const [side, setSide] = useState('left');
   const [sleepTimer, setSleepTimer] = useState(0);
   const [isSleepActive, setIsSleepActive] = useState(false);
-  const [weightInput, setWeightInput] = useState(''); // Added here for Growth Tracker
+  const [weightInput, setWeightInput] = useState('');
   const intervalRef = useRef(null);
   const sleepRef = useRef(null);
   const { logs, addLog } = useTrackerData(user?.uid);
@@ -821,7 +851,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
 
   const visibleLogs = useMemo(() => {
     if (isPremium) return logs;
-    const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000); // 48 hours ago
+    const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000);
     return logs.filter(l => new Date(l.timestamp) > cutoff);
   }, [logs, isPremium]);
 
@@ -876,82 +906,79 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
       <div className="relative z-10 pt-48">
         
         {/* PREMIUM FEATURES SECTION */}
-{isPremium && (
-  <div className="px-6 mb-6">
-    <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
-        <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
-          <Sparkles size={18} className="text-purple-500" /> Premium Tools
-        </div>
+        {isPremium && (
+          <div className="px-6 mb-6">
+            <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
+                <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
+                  <Sparkles size={18} className="text-purple-500" /> Premium Tools
+                </div>
 
-        {/* Daily Production Summary */}
-        {/* Daily Production Summary */}
-<div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
-  <div>
-    <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
-    <p className="text-sm font-medium text-slate-700">
-      Total Pumped Today: <strong className="text-teal-700">
-        {logs
-          .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
-          .reduce((acc, curr) => {
-            const left = parseFloat(curr.leftAmount || 0);
-            const right = parseFloat(curr.rightAmount || 0);
-            const legacyTotal = !curr.leftAmount && !curr.rightAmount ? parseFloat(curr.amount || 0) : 0;
-            return acc + left + right + legacyTotal;
-          }, 0)} oz
-      </strong>
-    </p>
-  </div>
-  <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
-     <Droplets size={18} />
-  </div>
-</div>
-        
-        {/* Smart Reminder */}
-               
-          
-               <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
-                 <div>
-                   <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
-                   <p className="text-sm font-medium text-slate-700">Next side: <strong className="text-purple-800">{nextSide}</strong></p>
-                 </div>
-                 <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-600">
-                    <Timer size={18} />
-                 </div>
-               </div>
+                {/* Daily Production Summary */}
+                <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
+                  <div>
+                    <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
+                    <p className="text-sm font-medium text-slate-700">
+                      Total Pumped Today: <strong className="text-teal-700">
+                        {logs
+                          .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
+                          .reduce((acc, curr) => {
+                            const left = parseFloat(curr.leftAmount || 0);
+                            const right = parseFloat(curr.rightAmount || 0);
+                            const legacyTotal = !curr.leftAmount && !curr.rightAmount ? parseFloat(curr.amount || 0) : 0;
+                            return acc + left + right + legacyTotal;
+                          }, 0)} oz
+                      </strong>
+                    </p>
+                  </div>
+                  <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
+                     <Droplets size={18} />
+                  </div>
+                </div>
+                
+                {/* Smart Reminder */}
+                <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
+                   <div>
+                     <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
+                     <p className="text-sm font-medium text-slate-700">Next side: <strong className="text-purple-800">{nextSide}</strong></p>
+                   </div>
+                   <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-600">
+                      <Timer size={18} />
+                   </div>
+                </div>
 
-               {/* Growth Tracker */}
-               <div className="bg-white/70 p-4 rounded-2xl mb-3 shadow-sm">
-                 <div className="flex items-center justify-between mb-2">
-                    <div>
-                        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-0.5">Growth Tracker</p>
-                        <p className="text-sm font-medium text-slate-700">Log Baby's Weight</p>
-                    </div>
-                    <Activity size={18} className="text-indigo-400"/>
-                 </div>
-                 <div className="flex gap-2">
-                    <input 
-                      type="number" 
-                      value={weightInput}
-                      onChange={(e) => setWeightInput(e.target.value)}
-                      placeholder="Lbs" 
-                      className="flex-1 bg-white p-2 rounded-lg text-sm border border-indigo-100 focus:ring-2 ring-indigo-200 outline-none" 
-                    />
-                    <button onClick={handleGrowthLog} className="bg-indigo-500 text-white px-3 rounded-lg font-bold text-xs uppercase hover:bg-indigo-600">Save</button>
-                 </div>
-               </div>
+                {/* Growth Tracker */}
+                <div className="bg-white/70 p-4 rounded-2xl mb-3 shadow-sm">
+                   <div className="flex items-center justify-between mb-2">
+                     <div>
+                         <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-0.5">Growth Tracker</p>
+                         <p className="text-sm font-medium text-slate-700">Log Baby's Weight</p>
+                     </div>
+                     <Activity size={18} className="text-indigo-400"/>
+                   </div>
+                   <div className="flex gap-2">
+                      <input 
+                        type="number" 
+                        value={weightInput}
+                        onChange={(e) => setWeightInput(e.target.value)}
+                        placeholder="Lbs" 
+                        className="flex-1 bg-white p-2 rounded-lg text-sm border border-indigo-100 focus:ring-2 ring-indigo-200 outline-none" 
+                      />
+                      <button onClick={handleGrowthLog} className="bg-indigo-500 text-white px-3 rounded-lg font-bold text-xs uppercase hover:bg-indigo-600">Save</button>
+                   </div>
+                </div>
 
-               {/* Stash Inventory */}
-               <div className="bg-white/70 p-4 rounded-2xl flex items-center justify-between shadow-sm">
-                 <div>
-                   <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Stash Inventory</p>
-                   <p className="text-sm font-medium text-slate-700">Freezer Bags</p>
-                 </div>
-                 <div className="flex items-center gap-4">
-                    <button onClick={() => updateUser({stashCount: Math.max(0, (userData?.stashCount || 0) - 1)})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
-                    <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
-                    <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
-                 </div>
-               </div>
+                {/* Stash Inventory */}
+                <div className="bg-white/70 p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                   <div>
+                     <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Stash Inventory</p>
+                     <p className="text-sm font-medium text-slate-700">Freezer Bags</p>
+                   </div>
+                   <div className="flex items-center gap-4">
+                      <button onClick={() => updateUser({stashCount: Math.max(0, (userData?.stashCount || 0) - 1)})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
+                      <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
+                      <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
+                   </div>
+                </div>
             </div>
           </div>
         )}
@@ -985,98 +1012,95 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
             </button>
           </div>
 
-         {/* Pump Log Session */}
-{/* Upgraded Pump & Supplement Log Session */}
-<div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 shadow-lg border border-teal-100">
-  <div className="flex flex-col gap-4">
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm">
-          <Milk size={20} />
-        </div>
-        <span className="font-bold text-teal-800 text-sm">Log Pump & Output</span>
-      </div>
-      {!isPremium && (
-        <span className="bg-teal-100 text-teal-600 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
-          <Lock size={10} /> Premium
-        </span>
-      )}
-    </div>
+          <div className="bg-teal-50/80 backdrop-blur-xl rounded-3xl p-6 shadow-lg border border-teal-100">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm">
+                    <Milk size={20} />
+                  </div>
+                  <span className="font-bold text-teal-800 text-sm">Log Pump & Output</span>
+                </div>
+                {!isPremium && (
+                  <span className="bg-teal-100 text-teal-600 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
+                    <Lock size={10} /> Premium
+                  </span>
+                )}
+              </div>
 
-    {/* Dual Input for Left and Right Side Pumping */}
-    <div className="grid grid-cols-2 gap-3">
-      <div>
-        <label className="text-[10px] font-bold text-teal-700 block mb-1 px-1">Left Side (oz)</label>
-        <input
-          type="number"
-          step="0.1"
-          placeholder="0.0"
-          id="pumpLeft"
-          disabled={!isPremium}
-          className="w-full bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none disabled:opacity-50 focus:ring-2 ring-teal-200"
-          onFocus={(e) => !isPremium && (e.target.blur(), triggerUpgrade())}
-        />
-      </div>
-      <div>
-        <label className="text-[10px] font-bold text-teal-700 block mb-1 px-1">Right Side (oz)</label>
-        <input
-          type="number"
-          step="0.1"
-          placeholder="0.0"
-          id="pumpRight"
-          disabled={!isPremium}
-          className="w-full bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none disabled:opacity-50 focus:ring-2 ring-teal-200"
-          onFocus={(e) => !isPremium && (e.target.blur(), triggerUpgrade())}
-        />
-      </div>
-    </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-bold text-teal-700 block mb-1 px-1">Left Side (oz)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="0.0"
+                    id="pumpLeft"
+                    disabled={!isPremium}
+                    className="w-full bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none disabled:opacity-50 focus:ring-2 ring-teal-200"
+                    onFocus={(e) => !isPremium && (e.target.blur(), triggerUpgrade())}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-teal-700 block mb-1 px-1">Right Side (oz)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="0.0"
+                    id="pumpRight"
+                    disabled={!isPremium}
+                    className="w-full bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none disabled:opacity-50 focus:ring-2 ring-teal-200"
+                    onFocus={(e) => !isPremium && (e.target.blur(), triggerUpgrade())}
+                  />
+                </div>
+              </div>
 
-    <button
-      onClick={() => {
-        if (!isPremium) { triggerUpgrade(); return; }
-        const leftVal = document.getElementById('pumpLeft').value;
-        const rightVal = document.getElementById('pumpRight').value;
-        if (!leftVal && !rightVal) return;
-        
-        addLog({ 
-          type: 'pump', 
-          leftAmount: leftVal ? `${leftVal}oz` : '0oz', 
-          rightAmount: rightVal ? `${rightVal}oz` : '0oz'
-        });
-        
-        document.getElementById('pumpLeft').value = '';
-        document.getElementById('pumpRight').value = '';
-      }}
-      className="w-full bg-teal-200 text-teal-800 py-3 rounded-xl text-xs font-bold uppercase shadow-sm hover:bg-teal-300 transition-all active:scale-95"
-    >
-      + Log Split Pump Session
-    </button>
-    
-    <div className="border-t border-teal-100/50 my-1"></div>
+              <button
+                onClick={() => {
+                  if (!isPremium) { triggerUpgrade(); return; }
+                  const leftVal = document.getElementById('pumpLeft').value;
+                  const rightVal = document.getElementById('pumpRight').value;
+                  if (!leftVal && !rightVal) return;
+                  
+                  addLog({ 
+                    type: 'pump', 
+                    leftAmount: leftVal ? `${leftVal}oz` : '0oz', 
+                    rightAmount: rightVal ? `${rightVal}oz` : '0oz'
+                  });
+                  
+                  document.getElementById('pumpLeft').value = '';
+                  document.getElementById('pumpRight').value = '';
+                }}
+                className="w-full bg-teal-200 text-teal-800 py-3 rounded-xl text-xs font-bold uppercase shadow-sm hover:bg-teal-300 transition-all active:scale-95"
+              >
+                + Log Split Pump Session
+              </button>
+              
+              <div className="border-t border-teal-100/50 my-1"></div>
 
-    {/* Quick Log Supplement Bottle (Available on Free Tier) */}
-    <div className="flex gap-2 items-center">
-      <input
-        type="number"
-        step="0.5"
-        placeholder="Bottle Supplement (oz)"
-        id="bottleAmount"
-        className="flex-1 bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none focus:ring-2 ring-teal-200"
-      />
-      <button
-        onClick={() => {
-          const val = document.getElementById('bottleAmount').value;
-          if (!val) return;
-          addLog({ type: 'supplement', amount: `${val}oz` });
-          document.getElementById('bottleAmount').value = '';
-        }}
-        className="bg-slate-100 text-slate-700 px-5 py-3 rounded-xl text-xs font-bold uppercase border border-slate-200 hover:bg-slate-200 transition-all active:scale-95"
-      >
-        + Bottle
-      </button>
-    </div>
-  </div>
-</div>
+              <div className="flex gap-2 items-center">
+                <input
+                  type="number"
+                  step="0.5"
+                  placeholder="Bottle Supplement (oz)"
+                  id="bottleAmount"
+                  className="flex-1 bg-white p-3 rounded-xl text-sm border border-teal-100 outline-none focus:ring-2 ring-teal-200"
+                />
+                <button
+                  onClick={() => {
+                    const val = document.getElementById('bottleAmount').value;
+                    if (!val) return;
+                    addLog({ type: 'supplement', amount: `${val}oz` });
+                    document.getElementById('bottleAmount').value = '';
+                  }}
+                  className="bg-slate-100 text-slate-700 px-5 py-3 rounded-xl text-xs font-bold uppercase border border-slate-200 hover:bg-slate-200 transition-all active:scale-95"
+                >
+                  + Bottle
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <button onClick={() => addLog({ type: 'diaper', subtype: 'wet' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-blue-50 transition-colors shadow-lg shadow-blue-100/50 group">
               <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform"><Droplets size={24} /></div>
@@ -1095,38 +1119,38 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                 <div key={log.id} className="flex justify-between items-center bg-white/60 backdrop-blur p-4 rounded-2xl border border-white/50 shadow-sm">
                   <div className="flex items-center gap-4">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-  log.type === 'feed' ? 'bg-pink-100 text-pink-500' : 
-  log.type === 'sleep' ? 'bg-indigo-100 text-indigo-500' :
-  log.type === 'pump' ? 'bg-teal-100 text-teal-500' :
-  log.type === 'supplement' ? 'bg-purple-100 text-purple-500' :
-  'bg-amber-100 text-amber-500'
-}`}>
-  {log.type === 'feed' ? <Timer size={14} /> : 
-   log.type === 'sleep' ? <MoonStar size={14} /> :
-   log.type === 'pump' ? <Milk size={14} /> :
-   log.type === 'supplement' ? <Droplets size={14} /> :
-   <Baby size={14} />}
-</div>
+                      log.type === 'feed' ? 'bg-pink-100 text-pink-500' : 
+                      log.type === 'sleep' ? 'bg-indigo-100 text-indigo-500' :
+                      log.type === 'pump' ? 'bg-teal-100 text-teal-500' :
+                      log.type === 'supplement' ? 'bg-purple-100 text-purple-500' :
+                      'bg-amber-100 text-amber-500'
+                    }`}>
+                      {log.type === 'feed' ? <Timer size={14} /> : 
+                       log.type === 'sleep' ? <MoonStar size={14} /> :
+                       log.type === 'pump' ? <Milk size={14} /> :
+                       log.type === 'supplement' ? <Droplets size={14} /> :
+                       <Baby size={14} />}
+                    </div>
                     <div>
                       <div className="font-bold text-slate-700 capitalize text-sm">
-  {log.type === 'feed' ? `${log.side} side feed` : 
-   log.type === 'sleep' ? 'Sleep Session' :
-   log.type === 'supplement' ? `Bottle Feed (${log.amount})` :
-   log.type === 'pump' ? (
-     <div className="flex flex-col normal-case">
-       <span className="font-bold text-sm text-slate-700">Pump Session</span>
-       {log.leftAmount && (
-         <span className="text-[11px] text-slate-500 font-medium">
-           L: <strong className="text-teal-600">{log.leftAmount}</strong> | R: <strong className="text-teal-600">{log.rightAmount}</strong>
-         </span>
-       )}
-       {!log.leftAmount && log.amount && (
-         <span className="text-[11px] text-slate-500 font-medium">Total: {log.amount}</span>
-       )}
-     </div>
-   ) :
-   `${log.subtype} diaper`}
-</div>
+                        {log.type === 'feed' ? `${log.side} side feed` : 
+                         log.type === 'sleep' ? 'Sleep Session' :
+                         log.type === 'supplement' ? `Bottle Feed (${log.amount})` :
+                         log.type === 'pump' ? (
+                           <div className="flex flex-col normal-case">
+                             <span className="font-bold text-sm text-slate-700">Pump Session</span>
+                             {log.leftAmount && (
+                               <span className="text-[11px] text-slate-500 font-medium">
+                                 L: <strong className="text-teal-600">{log.leftAmount}</strong> | R: <strong className="text-teal-600">{log.rightAmount}</strong>
+                               </span>
+                             )}
+                             {!log.leftAmount && log.amount && (
+                               <span className="text-[11px] text-slate-500 font-medium">Total: {log.amount}</span>
+                             )}
+                           </div>
+                         ) :
+                         `${log.subtype} diaper`}
+                      </div>
                       <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
                     </div>
                   </div>
@@ -1203,13 +1227,37 @@ const BookScreen = () => {
       />
       <div className="px-6 space-y-6 mt-6">
         <div>
-          <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm mb-4">Consultations</h3>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-bold text-purple-600 uppercase tracking-wide text-sm">Consultations</h3>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">In-Home & Virtual</span>
+          </div>
+
+          {/* Travel Policy Banner */}
+          <div className="mb-4 p-3 bg-purple-50 rounded-2xl border border-purple-100 flex items-start gap-2.5">
+            <div className="p-1 bg-purple-100 rounded-lg text-purple-600 mt-0.5">
+              <Car size={14} />
+            </div>
+            <div>
+              <h5 className="text-xs font-bold text-purple-900">In-Home Travel Policy</h5>
+              <p className="text-[11px] text-purple-800/90 leading-relaxed mt-0.5">
+                A $25 travel fee applies to in-person consultations requiring 45 minutes or more of travel.
+              </p>
+            </div>
+          </div>
+
           <div className="space-y-4">
             {consults.map(s => (
               <div key={s.id} className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 hover:shadow-2xl transition-all hover:-translate-y-1">
                 <div className="h-40 relative overflow-hidden">
                   <SafeImage src={s.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-                  <div className="absolute top-4 right-4"><span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span></div>
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-1.5">
+                    <span className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">{s.price}</span>
+                    {s.isHomeVisit && (
+                      <span className="bg-purple-600/90 backdrop-blur px-2.5 py-0.5 rounded-full text-[9px] font-bold text-white shadow-sm flex items-center gap-1">
+                        <Car size={10} /> +$25 if 45+ min drive
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="p-6">
                   <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">{s.title}</h3>
@@ -1291,7 +1339,6 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
         subtitle="Expert advice from the blog."
       />
       
-      {/* Upcoming Classes Section */}
       <div className="px-6 mt-8">
          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
@@ -1307,7 +1354,6 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          </div>
       </div>
       
-      {/* Educational Blogs - Moved Up */}
       <div className="px-6 mt-8">
         <div className="flex justify-between items-end mb-2">
             <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
@@ -1349,7 +1395,6 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
         </div>
       </div>
 
-      {/* Ask Dee Section */}
       <div className="px-6 mt-8">
         <div className="relative bg-gradient-to-r from-purple-200/90 via-purple-100/60 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-purple-100/50">
           <div className="absolute inset-0">
@@ -1382,13 +1427,11 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
          </div>
       </div>
       
-      {/* FAQ Section - Moved to Bottom */}
       <div className="px-6 mt-12 mb-8">
         <div className="flex items-center gap-2 mb-4"><HelpCircle size={18} className="text-teal-600" /><h3 className="font-heading font-bold text-lg text-slate-800">Frequently Asked Questions</h3></div>
         <FAQAccordion />
       </div>
 
-       {/* PDF Resource Section (NEW) */}
        <div className="px-6 mt-8 mb-8">
         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Guides & Checklists</h3>
         <div 
@@ -1478,7 +1521,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     sunset: "bg-gradient-to-br from-orange-100 to-pink-100",
   };
 
-  // Safety check for rendering to prevent white screen
   if (!user || !userData) return <div className="min-h-screen flex items-center justify-center text-purple-400 font-bold">Loading Profile Data...</div>; 
 
   return (
@@ -1486,7 +1528,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
       <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
         <div className="absolute top-6 left-6"><img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" /></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
-           {/* Smaller Avatar without Upload */}
            <div className="relative w-16 h-16 mb-3 shadow-2xl">
               <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-200 to-pink-200 p-1 shadow-xl overflow-hidden">
                 <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-2xl font-heading font-bold text-purple-600 shadow-inner">
@@ -1502,7 +1543,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
 
       <div className="px-6 mt-6 space-y-6">
 
-        {/* UPGRADE PROMPT (Only shows for free users) */}
         {!isPremium && (
           <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-6 shadow-md border border-purple-50 flex flex-col items-center text-center relative overflow-hidden">
              <div className="absolute -top-4 -right-4 text-purple-200/50"><Star size={100} /></div>
@@ -1520,7 +1560,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
            </div>
         )}
 
-        {/* PREMIUM GROWTH CHARTS */}
         {isPremium && (
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-50">
              <div className="flex items-center gap-2 mb-4">
@@ -1554,7 +1593,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
-        {/* QUICK ACTIONS */}
         <div>
           <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-4">
@@ -1569,7 +1607,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         </div>
 
-        {/* Summary Report */}
         {logs.length > 0 && (
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-50">
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-4">Last 30 Days</h3>
@@ -1594,7 +1631,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
-        {/* Saved Posts */}
         {fullSavedPosts.length > 0 && (
           <div>
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
@@ -1613,11 +1649,9 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
-        {/* External Links */}
         <div>
            <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Support</h3>
            <div className="space-y-3">
-             
              <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
                <div className="flex items-center gap-3">
                  <Globe className="text-teal-600" size={20} />
@@ -1635,7 +1669,6 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
            </div>
         </div>
 
-        {/* Theme Picker */}
         <div className="bg-white/80 backdrop-blur rounded-3xl p-5 border border-slate-50 shadow-sm mt-4">
           <div className="flex items-center gap-2 mb-4 text-slate-700 font-bold text-sm">
             <Palette size={16} className="text-purple-500" /> App Theme
@@ -1672,7 +1705,6 @@ export default function App() {
 
   const currentTheme = userData?.bgTheme && THEMES[userData.bgTheme] ? THEMES[userData.bgTheme] : THEMES.default;
 
-  // Filter saved posts for Profile
   const savedPosts = useMemo(() => {
     if (!userData?.savedPosts) return [];
     return userData.savedPosts; 
@@ -1692,7 +1724,6 @@ export default function App() {
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
-      {/* SUBTLE WATERMARK BACKGROUND */}
       <div className={`fixed inset-0 pointer-events-none z-0 opacity-[0.05] mix-blend-multiply`} 
            style={{ backgroundImage: `url(${APP_CONTENT.brand.logo})`, backgroundRepeat: 'no-repeat', backgroundPosition: 'center', backgroundSize: '80%', filter: currentTheme.filter }} 
       />
@@ -1703,12 +1734,10 @@ export default function App() {
         {activeTab === 'book' && <BookScreen />}
         {activeTab === 'learn' && <LibraryScreen user={user} userData={userData} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
         
-        {/* FIX: PASSING USERDATA PROPERLY */}
         {activeTab === 'profile' && <ProfileScreen user={user} userData={userData} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
         
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
         
-        {/* MODALS */}
         <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} onRedeem={redeemCode} userEmail={user?.email} />
         <BookingModal isOpen={showBooking} onClose={() => setShowBooking(false)} />
         <PostModal post={viewingPost} onClose={() => setViewingPost(null)} />
