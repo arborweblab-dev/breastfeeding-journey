@@ -27,7 +27,7 @@ const APP_CONTENT = {
   brand: {
     name: "My Journey",
     consultant: "Dee Miller",
-    logo: ghAsset("lotus-lactation-icon.png"),
+    logo: "/images/lotus-logo.webp",
   },
   settings: {
     accessCode: "LOTUS-VIP",
