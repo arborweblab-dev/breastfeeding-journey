@@ -16,27 +16,32 @@ import {
 } from 'firebase/firestore';
 
 // ==========================================
-// 🎨 CONTENT MANAGER
+// GITHUB ASSETS & CONTENT MANAGER
+// Replace GITHUB_ASSETS_BASE with your repo raw URL once images are uploaded.
+// Example: https://raw.githubusercontent.com/<user>/<repo>/main/assets
 // ==========================================
+const GITHUB_ASSETS_BASE = "https://raw.githubusercontent.com/YOUR_GITHUB_USER/YOUR_REPO/main/assets";
+const ghAsset = (fileName) => `${GITHUB_ASSETS_BASE}/${fileName}`;
+
 const APP_CONTENT = {
   brand: {
     name: "My Journey",
     consultant: "Dee Miller",
-    logo: "https://lactationlotus.com/wp-content/uploads/2026/05/lotus-lactation-icon.png", 
+    logo: ghAsset("lotus-lactation-icon.png"),
   },
   settings: {
-    accessCode: "LOTUS-VIP", 
-    wpApiUrl: "https://lactationlotus.com/wp-json/wp/v2/posts?_embed&per_page=20", 
+    accessCode: "LOTUS-VIP",
+    resourcesComingSoon: true,
   },
   links: {
-    upgradePage: "https://lactationlotus.com/premium-upgrade/", 
+    upgradePage: "https://lactationlotus.com/premium-upgrade/",
     insurance: "https://mytln.care/register?practiceId=0018V00002Nr2PX",
     website: "https://lactationlotus.com",
     securePortal: "https://lotuslactation.intakeq.com/portal",
     consultsPage: "https://lactationlotus.com/lactation-consultations/",
     classesPage: "https://lactationlotus.com/breastfeeding-classes/",
     facebookGroup: "https://www.facebook.com/share/g/1C4ytmYEq4/",
-    newbornTrackerPdf: "https://lactationlotus.com/wp-content/uploads/2026/02/Lotus-Lactation_-Newborn-Supply-Output-Tracker.pdf"
+    newbornTrackerPdf: null, // Disabled until PDF is hosted outside WordPress
   },
   images: {
     slideshow: [
@@ -47,12 +52,12 @@ const APP_CONTENT = {
       "https://images.pexels.com/photos/8856697/pexels-photo-8856697.jpeg?auto=compress&cs=tinysrgb&w=800"
     ],
     trackerBg: "https://images.pexels.com/photos/12487847/pexels-photo-12487847.jpeg?auto=compress&cs=tinysrgb&w=800",
-    trackerHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-rdne-6849532-scaled.jpg", 
-    library: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80",
-    servicesHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/Dee-Miller-with-family-scaled.jpg", 
-    resourcesHeader: "https://lactationlotus.com/wp-content/uploads/2026/05/jonathan-borba-2pVNBlcthjs-unsplash-scaled.jpg",
-    askDeeHeader: "https://lactationlotus.com/wp-content/uploads/2026/02/Dee-Miller-IBCLC-Ask-Dee.png",
-    latestPostThumb: "https://lactationlotus.com/wp-content/uploads/2026/02/pexels-mart-production-7491724-scaled.jpg",
+    trackerHeader: ghAsset("tracker-header.jpg"),
+    library: ghAsset("library-placeholder.jpg"),
+    servicesHeader: ghAsset("services-header.jpg"),
+    resourcesHeader: ghAsset("resources-header.jpg"),
+    askDeeHeader: ghAsset("ask-dee-header.png"),
+    latestPostThumb: ghAsset("latest-post-thumb.jpg"),
     facebookBg: "https://images.unsplash.com/photo-1615461329267-023c94f31626?auto=format&fit=crop&w=800&q=80"
   },
   tips: [
@@ -62,14 +67,14 @@ const APP_CONTENT = {
     "A good latch shouldn't hurt. If it pinches, break the seal and try again.",
     "Newborns have tiny tummies; frequent feeding is normal."
   ],
-  wpPosts: [], 
+  wpPosts: [],
   services: [
     {
       id: "mini-consult",
       title: "Mini-Consult",
       price: "Book Now",
       desc: "Virtual or Telephone support for quick questions.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/Mini-Consult-header.png",
+      img: ghAsset("mini-consult-header.png"),
       link: "https://lactationlotus.com/mini-consult/",
       type: "consult",
       isHomeVisit: false
@@ -79,7 +84,7 @@ const APP_CONTENT = {
       title: "In-Home Prenatal Consultation",
       price: "Book Now",
       desc: "Prepare for your journey in the comfort of your home.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/omurden-cengiz-G2iJF_aUws-unsplash-scaled-1.jpg",
+      img: ghAsset("prenatal-home.jpg"),
       link: "https://lactationlotus.com/prenatal-lactation-home-visit/",
       type: "consult",
       isHomeVisit: true
@@ -89,7 +94,7 @@ const APP_CONTENT = {
       title: "Virtual Prenatal Consultation",
       price: "Book Now",
       desc: "Expert guidance to get ready for baby, online.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/ryan-franco-8r1hxU8OfXA-unsplash-scaled.jpg",
+      img: ghAsset("prenatal-virtual.jpg"),
       link: "https://lactationlotus.com/prenatal-lactation-virtual/",
       type: "consult",
       isHomeVisit: false
@@ -99,7 +104,7 @@ const APP_CONTENT = {
       title: "In-Home Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Comprehensive support for new parents.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/IMG_1942-scaled.jpg",
+      img: ghAsset("postpartum-home-new.jpg"),
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-in-home/",
       type: "consult",
       isHomeVisit: true
@@ -109,7 +114,7 @@ const APP_CONTENT = {
       title: "In-Home Postpartum (Returning Family)",
       price: "Book Now",
       desc: "Support for your growing family.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/jonathan-borba-2pVNBlcthjs-unsplash-scaled.jpg",
+      img: ghAsset("postpartum-home-return.jpg"),
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-in-home/",
       type: "consult",
       isHomeVisit: true
@@ -119,7 +124,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (New Family)",
       price: "Book Now",
       desc: "Expert care via secure video chat.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/02/luiza-braun-3FtqZ3r31YQ-unsplash-scaled-1.jpg",
+      img: ghAsset("postpartum-virtual-new.jpg"),
       link: "https://lactationlotus.com/initial-postpartum-lactation-new-family-virtual/",
       type: "consult",
       isHomeVisit: false
@@ -129,7 +134,7 @@ const APP_CONTENT = {
       title: "Virtual Initial Postpartum (Returning)",
       price: "Book Now",
       desc: "Refresh your knowledge and troubleshoot.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/luiza-braun-UK7Td47r85o-unsplash-scaled.jpg",
+      img: ghAsset("postpartum-virtual-return.jpg"),
       link: "https://lactationlotus.com/initial-postpartum-lactation-returning-virtual/",
       type: "consult",
       isHomeVisit: false
@@ -139,7 +144,7 @@ const APP_CONTENT = {
       title: "Virtual Follow-Up Visit",
       price: "Book Now",
       desc: "Check-in on your progress.",
-      img: "https://lactationlotus.com/wp-content/uploads/2025/11/pexels-rdne-6849487-scaled-1.jpg",
+      img: ghAsset("followup-virtual.jpg"),
       link: "https://lactationlotus.com/virtual-follow-up-consultation/",
       type: "consult",
       isHomeVisit: false
@@ -149,18 +154,17 @@ const APP_CONTENT = {
       title: "In-Home Follow-Up Consult",
       price: "Book Now",
       desc: "Adjusting the plan in person.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/nappy-oebe5rDk4QU-unsplash-scaled.jpg",
+      img: ghAsset("followup-home.jpg"),
       link: "https://lactationlotus.com/in-home-follow-up-consultation/",
       type: "consult",
       isHomeVisit: true
     },
-    // CLASSES
     {
       id: "class-birth-prep",
       title: "Class: Birth & Breastfeeding Basics",
       price: "Message to Schedule",
       desc: "Private virtual session with Dee. Schedule at your convenience.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/alexander-grey-ZTSiID1W7-o-unsplash-scaled.jpg",
+      img: ghAsset("class-birth-prep.jpg"),
       link: "https://lactationlotus.com/preparing-for-birthing-breastfeeding-class/",
       type: "class",
       isHomeVisit: false
@@ -170,7 +174,7 @@ const APP_CONTENT = {
       title: "Class: Virtual Prenatal Breastfeeding",
       price: "Message to Schedule",
       desc: "Learn the fundamentals before baby arrives.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-mikhail-nilov-8342535-scaled.jpg",
+      img: ghAsset("class-prenatal.jpg"),
       link: "https://lactationlotus.com/virtual-prenatal-breastfeeding-class/",
       type: "class",
       isHomeVisit: false
@@ -180,7 +184,7 @@ const APP_CONTENT = {
       title: "Class: Newborn & Postpartum Care",
       price: "Message to Schedule",
       desc: "What to expect in the 4th trimester.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/luiza-braun-aG-RdY4EjMk-unsplash-scaled.jpg",
+      img: ghAsset("class-newborn.jpg"),
       link: "https://lactationlotus.com/newborn-and-postpartum-care-breastfeeding-class/",
       type: "class",
       isHomeVisit: false
@@ -190,7 +194,7 @@ const APP_CONTENT = {
       title: "Class: Back-To-Work Planning",
       price: "Message to Schedule",
       desc: "Pumping, storing, and maintaining supply.",
-      img: "https://lactationlotus.com/wp-content/uploads/2026/05/pexels-shvetsa-11369288-scaled.jpg", 
+      img: ghAsset("class-work.jpg"),
       link: "https://lactationlotus.com/back-to-work-breastfeeding-class-2/",
       type: "class",
       isHomeVisit: false
@@ -221,34 +225,14 @@ const APP_CONTENT = {
 };
 
 // ==========================================
-// 🌈 THEMES & CONFIG
+// THEMES & CONFIG
 // ==========================================
 const THEMES = {
-  default: {
-    bg: "bg-[#FDFCFE]",
-    accent: "text-purple-600",
-    filter: "none"
-  },
-  purple: {
-    bg: "bg-gradient-to-br from-purple-100 via-purple-50 to-white",
-    accent: "text-purple-700",
-    filter: "hue-rotate(240deg) contrast(1.2)"
-  },
-  pink: {
-    bg: "bg-gradient-to-br from-pink-100 via-rose-50 to-white",
-    accent: "text-pink-600",
-    filter: "hue-rotate(330deg) saturate(1.5)"
-  },
-  teal: {
-    bg: "bg-gradient-to-br from-teal-100 via-emerald-50 to-white",
-    accent: "text-teal-700",
-    filter: "hue-rotate(150deg) brightness(0.9)"
-  },
-  sunset: {
-    bg: "bg-gradient-to-br from-orange-100 via-amber-50 to-rose-50",
-    accent: "text-orange-600",
-    filter: "hue-rotate(30deg) saturate(1.8)"
-  },
+  default: { bg: "bg-[#FDFCFE]", accent: "text-purple-600", filter: "none" },
+  purple: { bg: "bg-gradient-to-br from-purple-100 via-purple-50 to-white", accent: "text-purple-700", filter: "hue-rotate(240deg) contrast(1.2)" },
+  pink: { bg: "bg-gradient-to-br from-pink-100 via-rose-50 to-white", accent: "text-pink-600", filter: "hue-rotate(330deg) saturate(1.5)" },
+  teal: { bg: "bg-gradient-to-br from-teal-100 via-emerald-50 to-white", accent: "text-teal-700", filter: "hue-rotate(150deg) brightness(0.9)" },
+  sunset: { bg: "bg-gradient-to-br from-orange-100 via-amber-50 to-rose-50", accent: "text-orange-600", filter: "hue-rotate(30deg) saturate(1.8)" },
 };
 
 const firebaseConfig = {
@@ -321,7 +305,6 @@ const useAuth = () => {
         setUserData(data);
       }
     }, (err) => console.log("Profile sync error (non-fatal):", err));
-    
     return () => unsubscribe();
   }, [user]);
 
@@ -343,7 +326,7 @@ const useAuth = () => {
 
   const updateUser = async (updates) => {
     if (!user) return;
-    setUserData(prev => ({...prev, ...updates}));
+    setUserData(prev => ({ ...prev, ...updates }));
     const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
     await updateDoc(userRef, updates);
   };
@@ -364,8 +347,8 @@ const useAuth = () => {
       else setUserData({ tier: 'premium' }); 
       
       if (user) {
-         const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
-         await setDoc(userRef, { tier: 'premium' }, { merge: true });
+        const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+        await setDoc(userRef, { tier: 'premium' }, { merge: true });
       }
       return true;
     } else {
@@ -403,30 +386,12 @@ const useTrackerData = (userId) => {
   return { logs, addLog };
 };
 
-const useJournalData = (userId) => {
-  const [entries, setEntries] = useState([]);
-  useEffect(() => {
-    if (!userId) { setEntries([]); return; }
-    const q = query(collection(db, 'artifacts', appId, 'users', userId, 'journal'), orderBy('timestamp', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setEntries(data);
-    }, (err) => console.log("Journal sync error:", err));
-    return () => unsubscribe();
-  }, [userId]);
-
-  const addEntry = async (text) => {
-    if (!userId) return;
-    await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'journal'), {
-      timestamp: new Date().toISOString(),
-      text
-    });
-  };
-  return { entries, addEntry };
-};
-
 const SafeImage = ({ src, className }) => {
   const [error, setError] = useState(false);
+  useEffect(() => {
+    setError(false);
+  }, [src]);
+
   if (!src || error) {
     return (
       <div className={`${className} bg-purple-50 flex items-center justify-center`}>
@@ -436,6 +401,16 @@ const SafeImage = ({ src, className }) => {
   }
   return <img src={src} className={className} onError={() => setError(true)} alt="" />;
 };
+
+const ResourcesComingSoon = ({ title = "Resources Coming Soon", message = "Our blog articles and downloadable guides are being migrated off WordPress. Check back soon!" }) => (
+  <div className="bg-white/90 rounded-3xl p-6 border border-purple-100 shadow-sm text-center">
+    <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-3">
+      <BookOpen size={22} />
+    </div>
+    <h4 className="font-heading font-bold text-slate-800 text-base mb-1">{title}</h4>
+    <p className="text-xs text-slate-500 leading-relaxed">{message}</p>
+  </div>
+);
 
 const TipsCarousel = () => {
   const [index, setIndex] = useState(0);
@@ -488,7 +463,7 @@ const SectionHero = ({ image, title, subtitle }) => (
     <SafeImage src={image} className="w-full h-full object-cover opacity-90" />
     <div className="absolute inset-0 bg-gradient-to-t from-purple-900/80 via-transparent to-transparent"></div>
     <div className="absolute top-4 left-6">
-       <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain opacity-80" alt="logo" />
+      <SafeImage src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain opacity-80" />
     </div>
     <div className="absolute bottom-0 left-0 w-full p-6 text-white">
       <h2 className="text-2xl font-heading font-bold mb-1 drop-shadow-md">{title}</h2>
@@ -527,37 +502,37 @@ const NavBar = ({ activeTab, setTab }) => {
 };
 
 const BackToTop = () => {
-    const [visible, setVisible] = useState(false);
-    useEffect(() => {
-        const toggle = () => setVisible(window.scrollY > 300);
-        window.addEventListener('scroll', toggle);
-        return () => window.removeEventListener('scroll', toggle);
-    }, []);
-    return (
-        <button 
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className={`fixed bottom-24 right-6 z-[90] bg-white p-3 rounded-full shadow-lg text-purple-600 border border-purple-100 transition-all duration-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
-        >
-            <ArrowUp size={20} />
-        </button>
-    );
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const toggle = () => setVisible(window.scrollY > 300);
+    window.addEventListener('scroll', toggle);
+    return () => window.removeEventListener('scroll', toggle);
+  }, []);
+  return (
+    <button 
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      className={`fixed bottom-24 right-6 z-[90] bg-white p-3 rounded-full shadow-lg text-purple-600 border border-purple-100 transition-all duration-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+    >
+      <ArrowUp size={20} />
+    </button>
+  );
 };
 
 const FAQAccordion = () => {
-    const [openIndex, setOpenIndex] = useState(null);
-    return (
-        <div className="space-y-4">
-            {APP_CONTENT.faqs.map((faq, index) => (
-                <div key={index} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                    <button onClick={() => setOpenIndex(openIndex === index ? null : index)} className="w-full flex justify-between items-center text-left">
-                        <span className="font-bold text-slate-800 text-sm pr-4">{faq.q}</span>
-                        {openIndex === index ? <ChevronUp size={16} className="text-purple-600 shrink-0" /> : <ChevronDown size={16} className="text-slate-400 shrink-0" />}
-                    </button>
-                    {openIndex === index && <div className="mt-3 pt-3 border-t border-slate-50 text-xs text-slate-600 leading-relaxed animate-in fade-in slide-in-from-top-1">{faq.a}</div>}
-                </div>
-            ))}
+  const [openIndex, setOpenIndex] = useState(null);
+  return (
+    <div className="space-y-4">
+      {APP_CONTENT.faqs.map((faq, index) => (
+        <div key={index} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <button onClick={() => setOpenIndex(openIndex === index ? null : index)} className="w-full flex justify-between items-center text-left">
+            <span className="font-bold text-slate-800 text-sm pr-4">{faq.q}</span>
+            {openIndex === index ? <ChevronUp size={16} className="text-purple-600 shrink-0" /> : <ChevronDown size={16} className="text-slate-400 shrink-0" />}
+          </button>
+          {openIndex === index && <div className="mt-3 pt-3 border-t border-slate-50 text-xs text-slate-600 leading-relaxed animate-in fade-in slide-in-from-top-1">{faq.a}</div>}
         </div>
-    );
+      ))}
+    </div>
+  );
 };
 
 // --- MODALS ---
@@ -567,10 +542,7 @@ const PostModal = ({ post, onClose }) => {
   return (
     <div className="fixed inset-0 z-[110] bg-white animate-in slide-in-from-bottom duration-300 flex flex-col">
       <div className="relative h-64 shrink-0">
-        <SafeImage 
-          src={post.image} 
-          className="w-full h-full object-cover rounded-b-[20px]" 
-        />
+        <SafeImage src={post.image} className="w-full h-full object-cover rounded-b-[20px]" />
         <button 
           onClick={onClose} 
           className="absolute top-4 right-4 bg-black/30 backdrop-blur text-white p-2 rounded-full hover:bg-black/50 z-20"
@@ -586,29 +558,10 @@ const PostModal = ({ post, onClose }) => {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 pb-32 bg-white">
-        <div 
-          className="
-            prose prose-lg prose-purple max-w-none text-slate-600 
-            prose-headings:font-heading prose-headings:text-purple-800 
-            prose-h2:text-2xl prose-h2:font-black prose-h2:mt-16 prose-h2:mb-6
-            prose-h3:text-xl prose-h3:font-bold prose-h3:mt-12 prose-h3:mb-4
-            prose-p:leading-relaxed prose-p:mb-8 prose-p:mt-2
-            prose-img:rounded-[20px] prose-img:shadow-lg prose-img:my-12 prose-img:w-full prose-img:object-cover
-            prose-a:text-purple-600 prose-a:font-bold prose-a:no-underline hover:prose-a:underline
-          " 
-          dangerouslySetInnerHTML={{ __html: post.content }} 
+        <ResourcesComingSoon
+          title="Resources Coming Soon"
+          message="Full articles are being moved to our new archive and are temporarily unavailable."
         />
-
-        <div className="mt-12 bg-purple-50 p-6 rounded-[30px] border border-purple-100 text-center">
-          <h3 className="font-heading font-bold text-slate-800 mb-2">Inspired to learn more?</h3>
-          <p className="text-sm text-slate-500 mb-4">Book a Private Virtual Class with Dee today.</p>
-          <button 
-            onClick={() => window.open('https://lactationlotus.com/breastfeeding-classes/', '_blank')} 
-            className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-purple-700 transition-all active:scale-95"
-          >
-            Book Now
-          </button>
-        </div>
       </div>
     </div>
   );
@@ -623,7 +576,6 @@ const BookingModal = ({ isOpen, onClose }) => {
         <h3 className="text-xl font-heading font-bold text-slate-800 mb-2 text-center">Start Your Journey</h3>
         <p className="text-xs text-slate-500 text-center mb-4">Schedule your personal session with Dee Miller.</p>
         
-        {/* Extended travel fee notice in booking modal */}
         <div className="mb-4 p-3 bg-purple-50 rounded-2xl border border-purple-100 flex items-start gap-2 text-left">
           <Car size={16} className="text-purple-600 shrink-0 mt-0.5" />
           <p className="text-[11px] text-purple-900 leading-snug">
@@ -653,21 +605,6 @@ const BookingModal = ({ isOpen, onClose }) => {
             <ChevronRight className="text-white/80" />
           </button>
         </div>
-      </div>
-    </div>
-  );
-};
-
-const JournalModal = ({ isOpen, onClose, addEntry }) => {
-  const [text, setText] = useState("");
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><X size={24} /></button>
-        <h3 className="text-xl font-heading font-bold text-slate-800 mb-4">Journal Entry</h3>
-        <textarea className="w-full h-32 p-3 border border-slate-200 rounded-xl mb-4 text-sm focus:outline-purple-500" placeholder="How are you feeling today?" value={text} onChange={(e) => setText(e.target.value)} />
-        <button onClick={() => { addEntry(text); setText(""); onClose(); }} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl">Save Entry</button>
       </div>
     </div>
   );
@@ -761,7 +698,7 @@ const AuthScreen = ({ onLogin, onSignup }) => {
 
       <div className="relative z-10 w-full max-w-sm">
         <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-purple-100 mx-auto">
-          <img src={APP_CONTENT.brand.logo} alt="Logo" className="w-16 h-16 object-contain" />
+          <SafeImage src={APP_CONTENT.brand.logo} className="w-16 h-16 object-contain" />
         </div>
         
         <h1 className="text-3xl font-heading font-bold text-slate-800 mb-2">
@@ -887,8 +824,8 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
 
   const handleGrowthLog = () => {
     if (!weightInput) return;
-    const newGrowth = [{date: new Date().toLocaleDateString(), weight: weightInput}, ...(userData?.growth || [])];
-    updateUser({growth: newGrowth});
+    const newGrowth = [{ date: new Date().toLocaleDateString(), weight: weightInput }, ...(userData?.growth || [])];
+    updateUser({ growth: newGrowth });
     setWeightInput('');
   };
 
@@ -904,87 +841,81 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
       </div>
 
       <div className="relative z-10 pt-48">
-        
-        {/* PREMIUM FEATURES SECTION */}
         {isPremium && (
           <div className="px-6 mb-6">
             <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-5 shadow-md border border-purple-50 relative overflow-hidden">
-                <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
-                  <Sparkles size={18} className="text-purple-500" /> Premium Tools
-                </div>
+              <div className="flex items-center gap-2 mb-3 text-purple-800 font-bold font-heading text-lg">
+                <Sparkles size={18} className="text-purple-500" /> Premium Tools
+              </div>
 
-                {/* Daily Production Summary */}
-                <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
+              <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm border border-teal-50">
+                <div>
+                  <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
+                  <p className="text-sm font-medium text-slate-700">
+                    Total Pumped Today: <strong className="text-teal-700">
+                      {logs
+                        .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
+                        .reduce((acc, curr) => {
+                          const left = parseFloat(curr.leftAmount || 0);
+                          const right = parseFloat(curr.rightAmount || 0);
+                          const legacyTotal = !curr.leftAmount && !curr.rightAmount ? parseFloat(curr.amount || 0) : 0;
+                          return acc + left + right + legacyTotal;
+                        }, 0)} oz
+                    </strong>
+                  </p>
+                </div>
+                <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
+                  <Droplets size={18} />
+                </div>
+              </div>
+              
+              <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
+                <div>
+                  <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
+                  <p className="text-sm font-medium text-slate-700">Next side: <strong className="text-purple-800">{nextSide}</strong></p>
+                </div>
+                <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-600">
+                  <Timer size={18} />
+                </div>
+              </div>
+
+              <div className="bg-white/70 p-4 rounded-2xl mb-3 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
                   <div>
-                    <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Daily Production</p>
-                    <p className="text-sm font-medium text-slate-700">
-                      Total Pumped Today: <strong className="text-teal-700">
-                        {logs
-                          .filter(l => l.type === 'pump' && new Date(l.timestamp).toDateString() === new Date().toDateString())
-                          .reduce((acc, curr) => {
-                            const left = parseFloat(curr.leftAmount || 0);
-                            const right = parseFloat(curr.rightAmount || 0);
-                            const legacyTotal = !curr.leftAmount && !curr.rightAmount ? parseFloat(curr.amount || 0) : 0;
-                            return acc + left + right + legacyTotal;
-                          }, 0)} oz
-                      </strong>
-                    </p>
+                    <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-0.5">Growth Tracker</p>
+                    <p className="text-sm font-medium text-slate-700">Log Baby's Weight</p>
                   </div>
-                  <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600">
-                     <Droplets size={18} />
-                  </div>
+                  <Activity size={18} className="text-indigo-400"/>
                 </div>
-                
-                {/* Smart Reminder */}
-                <div className="bg-white/70 p-4 rounded-2xl mb-3 flex items-center justify-between shadow-sm">
-                   <div>
-                     <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-0.5">Smart Reminder</p>
-                     <p className="text-sm font-medium text-slate-700">Next side: <strong className="text-purple-800">{nextSide}</strong></p>
-                   </div>
-                   <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center text-purple-600">
-                      <Timer size={18} />
-                   </div>
+                <div className="flex gap-2">
+                  <input 
+                    type="number" 
+                    value={weightInput}
+                    onChange={(e) => setWeightInput(e.target.value)}
+                    placeholder="Lbs" 
+                    className="flex-1 bg-white p-2 rounded-lg text-sm border border-indigo-100 focus:ring-2 ring-indigo-200 outline-none" 
+                  />
+                  <button onClick={handleGrowthLog} className="bg-indigo-500 text-white px-3 rounded-lg font-bold text-xs uppercase hover:bg-indigo-600">Save</button>
                 </div>
+              </div>
 
-                {/* Growth Tracker */}
-                <div className="bg-white/70 p-4 rounded-2xl mb-3 shadow-sm">
-                   <div className="flex items-center justify-between mb-2">
-                     <div>
-                         <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-0.5">Growth Tracker</p>
-                         <p className="text-sm font-medium text-slate-700">Log Baby's Weight</p>
-                     </div>
-                     <Activity size={18} className="text-indigo-400"/>
-                   </div>
-                   <div className="flex gap-2">
-                      <input 
-                        type="number" 
-                        value={weightInput}
-                        onChange={(e) => setWeightInput(e.target.value)}
-                        placeholder="Lbs" 
-                        className="flex-1 bg-white p-2 rounded-lg text-sm border border-indigo-100 focus:ring-2 ring-indigo-200 outline-none" 
-                      />
-                      <button onClick={handleGrowthLog} className="bg-indigo-500 text-white px-3 rounded-lg font-bold text-xs uppercase hover:bg-indigo-600">Save</button>
-                   </div>
+              <div className="bg-white/70 p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                <div>
+                  <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Stash Inventory</p>
+                  <p className="text-sm font-medium text-slate-700">Freezer Bags</p>
                 </div>
-
-                {/* Stash Inventory */}
-                <div className="bg-white/70 p-4 rounded-2xl flex items-center justify-between shadow-sm">
-                   <div>
-                     <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest mb-0.5">Stash Inventory</p>
-                     <p className="text-sm font-medium text-slate-700">Freezer Bags</p>
-                   </div>
-                   <div className="flex items-center gap-4">
-                      <button onClick={() => updateUser({stashCount: Math.max(0, (userData?.stashCount || 0) - 1)})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
-                      <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
-                      <button onClick={() => updateUser({stashCount: (userData?.stashCount || 0) + 1})} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
-                   </div>
+                <div className="flex items-center gap-4">
+                  <button onClick={() => updateUser({ stashCount: Math.max(0, (userData?.stashCount || 0) - 1) })} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-slate-400 hover:text-rose-500">-</button>
+                  <span className="font-bold text-xl text-slate-800 w-6 text-center">{userData?.stashCount || 0}</span>
+                  <button onClick={() => updateUser({ stashCount: (userData?.stashCount || 0) + 1 })} className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-teal-600 hover:scale-110 transition-transform">+</button>
                 </div>
+              </div>
             </div>
           </div>
         )}
 
         <div className="px-6 pb-4 flex justify-between items-end">
-            <h2 className="text-xl font-heading font-bold text-slate-800">Activity Log</h2>
+          <h2 className="text-xl font-heading font-bold text-slate-800">Activity Log</h2>
         </div>
         <div className="px-6 space-y-6">
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-xl border border-white/50 relative overflow-hidden">
@@ -1003,7 +934,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
           </div>
 
           <div className="bg-indigo-50/80 backdrop-blur-xl rounded-3xl p-6 text-center shadow-lg border border-indigo-100 relative overflow-hidden">
-             <div className="flex items-center justify-center gap-2 mb-4 text-indigo-600 font-bold uppercase tracking-wider text-xs">
+            <div className="flex items-center justify-center gap-2 mb-4 text-indigo-600 font-bold uppercase tracking-wider text-xs">
               <MoonStar size={14} /> Sleep
             </div>
             <div className="font-mono text-4xl font-light text-indigo-900 mb-4 tracking-tighter">{formatTime(sleepTimer)}</div>
@@ -1107,7 +1038,7 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
               <span className="font-bold text-slate-600 text-sm">Wet Diaper</span>
             </button>
             <button onClick={() => addLog({ type: 'diaper', subtype: 'dirty' })} className="bg-white/90 backdrop-blur p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-amber-50 transition-colors shadow-lg shadow-orange-100/50 group">
-               <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Baby size={24} /></div>
+              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Baby size={24} /></div>
               <span className="font-bold text-slate-600 text-sm">Dirty Diaper</span>
             </button>
           </div>
@@ -1151,16 +1082,16 @@ const TrackerScreen = ({ user, userData, updateUser, triggerUpgrade }) => {
                          ) :
                          `${log.subtype} diaper`}
                       </div>
-                      <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                      <p className="text-[10px] text-slate-500 font-medium">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>
                   </div>
                   {log.duration && <span className="font-mono text-sm text-slate-500 font-bold">{formatTime(log.duration)}</span>}
                 </div>
               ))}
               {!isPremium && logs.length > visibleLogs.length && (
-                  <button onClick={triggerUpgrade} className="w-full py-4 text-purple-600 font-bold text-sm bg-purple-50 rounded-xl hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">
-                      <Lock size={16} /> View Full History (Premium)
-                  </button>
+                <button onClick={triggerUpgrade} className="w-full py-4 text-purple-600 font-bold text-sm bg-purple-50 rounded-xl hover:bg-purple-100 transition-colors flex items-center justify-center gap-2">
+                  <Lock size={16} /> View Full History (Premium)
+                </button>
               )}
             </div>
           </div>
@@ -1175,7 +1106,7 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
     <SlideshowHeader images={APP_CONTENT.images.slideshow}>
       <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-start">
         <div className="bg-white/80 backdrop-blur-md p-2 rounded-2xl shadow-sm">
-           <img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" />
+          <SafeImage src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" />
         </div>
       </div>
       <div className="absolute bottom-0 left-0 w-full p-8 text-white">
@@ -1196,18 +1127,18 @@ const HomeScreen = ({ user, setTab, setShowBooking }) => (
         <TipsCarousel />
         <div onClick={() => setTab('learn')} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all">
           <div className="relative z-10">
-             <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Latest Post</div>
-             <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">5 Tips for a Better Latch</h4>
-             <p className="text-slate-600 text-sm">Read the full guide.</p>
+            <div className="bg-white/60 w-fit px-3 py-1 rounded-full text-[10px] font-bold text-purple-600 uppercase tracking-widest mb-3">Resources</div>
+            <h4 className="font-heading font-bold text-xl text-slate-800 mb-1">Blogs & Guides Coming Soon</h4>
+            <p className="text-slate-600 text-sm">Explore classes, FAQs, and portal links.</p>
           </div>
           <SafeImage src={APP_CONTENT.images.latestPostThumb} className="absolute right-[-20px] bottom-[-20px] w-32 h-32 rounded-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-700" />
         </div>
         <div onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="bg-gradient-to-r from-teal-50 to-teal-100 rounded-3xl p-6 relative overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all flex justify-between items-center">
-           <div>
-              <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
-              <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
-           </div>
-           <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm"><ShieldCheck className="text-teal-600" size={24} /></div>
+          <div>
+            <h4 className="font-heading font-bold text-xl text-teal-900 mb-1">Insurance Check</h4>
+            <p className="text-teal-700 text-sm font-medium">Verify coverage instantly.</p>
+          </div>
+          <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center shadow-sm"><ShieldCheck className="text-teal-600" size={24} /></div>
         </div>
       </div>
     </div>
@@ -1232,7 +1163,6 @@ const BookScreen = () => {
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">In-Home & Virtual</span>
           </div>
 
-          {/* Travel Policy Banner */}
           <div className="mb-4 p-3 bg-purple-50 rounded-2xl border border-purple-100 flex items-start gap-2.5">
             <div className="p-1 bg-purple-100 rounded-lg text-purple-600 mt-0.5">
               <Car size={14} />
@@ -1292,114 +1222,46 @@ const BookScreen = () => {
   );
 };
 
-const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleSavedPost, savedPosts }) => {
+const LibraryScreen = ({ userData, triggerUpgrade }) => {
   const isPremium = userData?.tier === 'premium';
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
   const classes = APP_CONTENT.services.filter(s => s.type === 'class');
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const res = await fetch(APP_CONTENT.settings.wpApiUrl);
-        const data = await res.json();
-        const loadedPosts = data.map(post => ({
-          id: post.id,
-          title: post.title.rendered,
-          excerpt: post.excerpt.rendered.replace(/<[^>]+>/g, '').substring(0, 100) + '...',
-          content: post.content.rendered,
-          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
-          link: post.link,
-          locked: post.acf?.content_tier === 'premium' 
-        }));
-        setPosts(loadedPosts);
-      } catch (e) {
-        console.error("WP Fetch Error", e);
-        setPosts(APP_CONTENT.wpPosts);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
-  }, []);
-
-  const filteredPosts = posts.filter(p => {
-    if (filter === 'all') return true;
-    if (filter === 'basic') return !p.locked;
-    if (filter === 'premium') return p.locked;
-    return true;
-  });
 
   return (
     <div className="pb-32 animate-in fade-in duration-700">
       <SectionHero 
         image={APP_CONTENT.images.resourcesHeader} 
         title="Resources" 
-        subtitle="Expert advice from the blog."
+        subtitle="Guides, classes, and support."
       />
       
       <div className="px-6 mt-8">
-         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
-         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
-            {classes.map(c => (
-              <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
-                 <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
-                 <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
-                   <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
-                   <h4 className="text-white font-bold text-xs leading-tight">{c.title.replace('Class: ', '')}</h4>
-                 </div>
+        <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Virtual Classes</h3>
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
+          {classes.map(c => (
+            <div key={c.id} onClick={() => window.open(c.link, '_blank')} className="min-w-[200px] h-[140px] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative group cursor-pointer">
+              <SafeImage src={c.img} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" />
+              <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-3">
+                <span className="text-white text-[10px] font-bold uppercase tracking-wider mb-1 bg-white/20 backdrop-blur w-fit px-2 rounded-full">Virtual</span>
+                <h4 className="text-white font-bold text-xs leading-tight">{c.title.replace('Class: ', '')}</h4>
               </div>
-            ))}
-         </div>
+            </div>
+          ))}
+        </div>
       </div>
       
       <div className="px-6 mt-8">
-        <div className="flex justify-between items-end mb-2">
-            <h3 className="font-heading font-bold text-lg text-slate-800">Educational Blogs</h3>
-            <div className="flex gap-2 text-xs font-bold text-purple-600">
-                <button onClick={() => setFilter('all')} className={filter === 'all' ? 'underline' : 'opacity-50'}>All</button>
-                <button onClick={() => setFilter('basic')} className={filter === 'basic' ? 'underline' : 'opacity-50'}>Free</button>
-                <button onClick={() => setFilter('premium')} className={filter === 'premium' ? 'underline' : 'opacity-50'}>Prem</button>
-            </div>
-        </div>
-        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6">
-            {filteredPosts.map((post) => (
-            <div key={post.id} className="min-w-[280px] bg-white rounded-3xl p-4 shadow-md border border-slate-50 flex flex-col gap-4 cursor-pointer hover:shadow-xl transition-shadow group relative">
-                <div className="w-full h-32 rounded-2xl overflow-hidden shrink-0">
-                <SafeImage src={post.image} className="w-full h-full object-cover" />
-                </div>
-                <div className="flex-1" onClick={() => {
-                if (post.locked && !isPremium) triggerUpgrade();
-                else setViewingPost(post);
-                }}>
-                <h4 className="font-heading font-bold text-slate-800 leading-tight mb-2 line-clamp-2">{post.title}</h4>
-                <div className="flex justify-between items-center mt-2">
-                    <span className="text-[10px] font-bold text-pink-500 uppercase tracking-wider flex items-center gap-1">Read <ArrowRight size={10} /></span>
-                    {post.locked && !isPremium && (
-                    <span className="text-[10px] font-bold bg-purple-100 text-purple-600 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={8} /> Premium</span>
-                    )}
-                </div>
-                </div>
-                <button 
-                onClick={(e) => {
-                    e.stopPropagation();
-                    toggleSavedPost(post.id);
-                }}
-                className={`absolute top-2 right-2 p-2 rounded-full bg-white/80 backdrop-blur shadow-sm transition-colors ${savedPosts.includes(post.id) ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
-                >
-                <Heart size={16} fill={savedPosts.includes(post.id) ? "currentColor" : "none"} />
-                </button>
-            </div>
-            ))}
-        </div>
+        <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Educational Blogs</h3>
+        <ResourcesComingSoon
+          title="Resources Coming Soon"
+          message="WordPress blog feeds are disconnected. New articles and guides will be published here soon."
+        />
       </div>
 
       <div className="px-6 mt-8">
         <div className="relative bg-gradient-to-r from-purple-200/90 via-purple-100/60 to-transparent rounded-3xl overflow-hidden shadow-xl shadow-purple-100/50">
           <div className="absolute inset-0">
-             <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover" />
-             <div className="absolute inset-0 bg-gradient-to-r from-purple-100/90 via-purple-50/70 to-transparent"></div>
+            <SafeImage src={APP_CONTENT.images.askDeeHeader} className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-100/90 via-purple-50/70 to-transparent"></div>
           </div>
           <div className="relative z-10 p-8 text-slate-800 max-w-xs">
             <div className="flex items-center gap-2 mb-2">
@@ -1410,21 +1272,21 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
               Have a quick question or need personalized advice? Reach out directly through the secure portal.
             </p>
             <div className="flex items-center gap-4">
-               <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-purple-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Go to Secure Portal</button>
-               <MessageCircle className="text-purple-600 animate-pulse" size={24} />
+              <button onClick={() => window.open(APP_CONTENT.links.securePortal, '_blank')} className="bg-white text-purple-600 font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg hover:bg-purple-50 transition-colors">Go to Secure Portal</button>
+              <MessageCircle className="text-purple-600 animate-pulse" size={24} />
             </div>
           </div>
         </div>
       </div>
       
       <div className="px-6 mt-8">
-         <div onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="relative h-24 rounded-2xl overflow-hidden shadow-md cursor-pointer group bg-gradient-to-r from-pink-200 to-rose-200">
-            <SafeImage src={APP_CONTENT.images.facebookBg} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-40 mix-blend-overlay" />
-            <div className="absolute inset-0 flex items-center justify-center gap-3">
-               <Facebook className="text-purple-900 fill-purple-900" />
-               <span className="text-purple-900 font-bold text-sm tracking-wide">Join Breastfeeding Support Group</span>
-            </div>
-         </div>
+        <div onClick={() => window.open(APP_CONTENT.links.facebookGroup, '_blank')} className="relative h-24 rounded-2xl overflow-hidden shadow-md cursor-pointer group bg-gradient-to-r from-pink-200 to-rose-200">
+          <SafeImage src={APP_CONTENT.images.facebookBg} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-40 mix-blend-overlay" />
+          <div className="absolute inset-0 flex items-center justify-center gap-3">
+            <Facebook className="text-purple-900 fill-purple-900" />
+            <span className="text-purple-900 font-bold text-sm tracking-wide">Join Breastfeeding Support Group</span>
+          </div>
+        </div>
       </div>
       
       <div className="px-6 mt-12 mb-8">
@@ -1432,13 +1294,11 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
         <FAQAccordion />
       </div>
 
-       <div className="px-6 mt-8 mb-8">
+      <div className="px-6 mt-8 mb-8">
         <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Guides & Checklists</h3>
         <div 
           onClick={() => {
-            if (isPremium) {
-              window.open(APP_CONTENT.links.newbornTrackerPdf, '_blank');
-            } else {
+            if (!isPremium) {
               triggerUpgrade();
             }
           }}
@@ -1449,42 +1309,20 @@ const LibraryScreen = ({ user, userData, triggerUpgrade, setViewingPost, toggleS
           </div>
           <div className="flex-1">
             <h4 className="font-bold text-slate-800 text-sm">Newborn Supply & Output Tracker</h4>
-            <p className="text-xs text-slate-500">Track diapers and stomach capacity to ensure baby is getting enough.</p>
+            <p className="text-xs text-slate-500">Resources coming soon. PDF downloads are temporarily paused.</p>
           </div>
           <div className="text-purple-400">
-             {isPremium ? <Download size={20} /> : <Lock size={20} />}
+            {isPremium ? <Download size={20} /> : <Lock size={20} />}
           </div>
         </div>
       </div>
-
     </div>
   );
 };
 
-const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, setViewingPost, logs }) => {
-  const fileInputRef = useRef(null);
+const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, setTab, savedPosts, logs }) => {
   const isPremium = userData?.tier === 'premium';
-  
-  const [fullSavedPosts, setFullSavedPosts] = useState([]);
   const [weightInput, setWeightInput] = useState('');
-  
-  useEffect(() => {
-    const loadSaved = async () => {
-       if (savedPosts.length === 0) { setFullSavedPosts([]); return; }
-       try {
-         const res = await fetch(APP_CONTENT.settings.wpApiUrl);
-         const data = await res.json();
-         const allPosts = data.map(post => ({
-          id: post.id,
-          title: post.title.rendered,
-          image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || APP_CONTENT.images.library,
-          content: post.content.rendered
-         }));
-         setFullSavedPosts(allPosts.filter(p => savedPosts.includes(p.id)));
-       } catch (e) { console.error(e); }
-    };
-    loadSaved();
-  }, [savedPosts]);
 
   const summary = useMemo(() => {
     const last30 = logs.filter(l => new Date(l.timestamp) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
@@ -1492,24 +1330,15 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
     return {
       feeds: last30.filter(l => l.type === 'feed').length,
       feedHours: (totalFeedSecs / 3600).toFixed(1),
-      sleep: last30.filter(l => l.type === 'sleep').reduce((acc, curr) => acc + (curr.duration || 0)/3600, 0).toFixed(1), 
+      sleep: last30.filter(l => l.type === 'sleep').reduce((acc, curr) => acc + (curr.duration || 0) / 3600, 0).toFixed(1), 
       diapers: last30.filter(l => l.type === 'diaper').length
     };
   }, [logs]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => updateUser({ avatar: reader.result });
-      reader.readAsDataURL(file);
-    }
-  };
-
   const handleGrowthLog = () => {
     if (!weightInput) return;
-    const newGrowth = [{date: new Date().toLocaleDateString(), weight: weightInput}, ...(userData?.growth || [])];
-    updateUser({growth: newGrowth});
+    const newGrowth = [{ date: new Date().toLocaleDateString(), weight: weightInput }, ...(userData?.growth || [])];
+    updateUser({ growth: newGrowth });
     setWeightInput('');
   };
 
@@ -1526,77 +1355,76 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
   return (
     <div className="pb-32 animate-in fade-in duration-700 min-h-screen">
       <SlideshowHeader images={APP_CONTENT.images.slideshow} height="h-[280px]">
-        <div className="absolute top-6 left-6"><img src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" alt="logo" /></div>
+        <div className="absolute top-6 left-6"><SafeImage src={APP_CONTENT.brand.logo} className="w-8 h-8 object-contain" /></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-8 text-white">
-           <div className="relative w-16 h-16 mb-3 shadow-2xl">
-              <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-200 to-pink-200 p-1 shadow-xl overflow-hidden">
-                <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-2xl font-heading font-bold text-purple-600 shadow-inner">
-                  {user?.displayName ? user.displayName.charAt(0).toUpperCase() : "M"}
-                </div>
+          <div className="relative w-16 h-16 mb-3 shadow-2xl">
+            <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-200 to-pink-200 p-1 shadow-xl overflow-hidden">
+              <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-2xl font-heading font-bold text-purple-600 shadow-inner">
+                {user?.displayName ? user.displayName.charAt(0).toUpperCase() : "M"}
               </div>
-           </div>
-           <h2 className="text-2xl font-heading font-bold">{user?.displayName || 'Mama'}</h2>
-           <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
-           <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium Account' : 'Free Account'}</span>
+            </div>
+          </div>
+          <h2 className="text-2xl font-heading font-bold">{user?.displayName || 'Mama'}</h2>
+          <p className="text-xs text-white/90 font-medium mb-1">{user?.email}</p>
+          <span className="mt-1 px-3 py-0.5 bg-white/20 backdrop-blur border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest">{isPremium ? 'Premium Account' : 'Free Account'}</span>
         </div>
       </SlideshowHeader>
 
       <div className="px-6 mt-6 space-y-6">
-
         {!isPremium && (
           <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl p-6 shadow-md border border-purple-50 flex flex-col items-center text-center relative overflow-hidden">
-             <div className="absolute -top-4 -right-4 text-purple-200/50"><Star size={100} /></div>
-             <Star className="text-purple-500 fill-purple-500 w-10 h-10 mb-2 relative z-10" />
-             <h3 className="font-heading font-bold text-xl text-slate-800 relative z-10">Unlock Premium</h3>
-             <ul className="text-xs text-slate-600 mb-4 relative z-10 text-left space-y-1">
-                <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Unlimited Tracking History</li>
-                <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Full Freezer Stash Management</li>
-                <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Exclusive Downloadable Guides & Checklists</li>
-                <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Premium Resources & Blogs</li>
-             </ul>
-             <button onClick={triggerUpgrade} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl uppercase tracking-widest text-xs shadow-lg hover:bg-purple-700 transition-colors relative z-10">
-               Upgrade Now
-             </button>
-           </div>
+            <div className="absolute -top-4 -right-4 text-purple-200/50"><Star size={100} /></div>
+            <Star className="text-purple-500 fill-purple-500 w-10 h-10 mb-2 relative z-10" />
+            <h3 className="font-heading font-bold text-xl text-slate-800 relative z-10">Unlock Premium</h3>
+            <ul className="text-xs text-slate-600 mb-4 relative z-10 text-left space-y-1">
+              <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Unlimited Tracking History</li>
+              <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Full Freezer Stash Management</li>
+              <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Exclusive Downloadable Guides & Checklists</li>
+              <li className="flex items-center gap-2"><CheckCircle2 size={12} className="text-purple-600"/> Premium Resources & Blogs</li>
+            </ul>
+            <button onClick={triggerUpgrade} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl uppercase tracking-widest text-xs shadow-lg hover:bg-purple-700 transition-colors relative z-10">
+              Upgrade Now
+            </button>
+          </div>
         )}
 
         {isPremium && (
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-50">
-             <div className="flex items-center gap-2 mb-4">
-               <Activity className="text-teal-500" size={20} />
-               <h3 className="font-heading font-bold text-lg text-slate-800">Growth Tracker</h3>
-             </div>
-             <div className="flex gap-2 mb-4">
-                <input 
-                  type="number" 
-                  value={weightInput}
-                  onChange={(e) => setWeightInput(e.target.value)}
-                  placeholder="Weight (lbs)" 
-                  className="flex-1 bg-slate-50 p-3 rounded-xl text-sm outline-none focus:ring-2 ring-teal-200" 
-                />
-                <button onClick={handleGrowthLog} className="bg-teal-500 text-white px-5 rounded-xl font-bold text-xs uppercase shadow-md hover:bg-teal-600">Log</button>
-             </div>
-             {userData?.growth?.length > 0 && (
-               <div className="space-y-2">
-                 {userData.growth.slice(0,3).map((g, i) => (
-                   <div key={i} className="flex justify-between items-center text-sm p-3 bg-slate-50 rounded-xl">
-                     <span className="text-slate-500 font-medium">{g.date}</span>
-                     <span className="font-bold text-slate-700">{g.weight} lbs</span>
-                   </div>
-                 ))}
-                 <p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Plots along WHO percentiles automatically synced.</p>
-               </div>
-             )}
-             {(!userData?.growth || userData.growth.length === 0) && (
-               <p className="text-xs text-center text-slate-400 italic">Enter weight to track against WHO standards.</p>
-             )}
+            <div className="flex items-center gap-2 mb-4">
+              <Activity className="text-teal-500" size={20} />
+              <h3 className="font-heading font-bold text-lg text-slate-800">Growth Tracker</h3>
+            </div>
+            <div className="flex gap-2 mb-4">
+              <input 
+                type="number" 
+                value={weightInput}
+                onChange={(e) => setWeightInput(e.target.value)}
+                placeholder="Weight (lbs)" 
+                className="flex-1 bg-slate-50 p-3 rounded-xl text-sm outline-none focus:ring-2 ring-teal-200" 
+              />
+              <button onClick={handleGrowthLog} className="bg-teal-500 text-white px-5 rounded-xl font-bold text-xs uppercase shadow-md hover:bg-teal-600">Log</button>
+            </div>
+            {userData?.growth?.length > 0 && (
+              <div className="space-y-2">
+                {userData.growth.slice(0, 3).map((g, i) => (
+                  <div key={i} className="flex justify-between items-center text-sm p-3 bg-slate-50 rounded-xl">
+                    <span className="text-slate-500 font-medium">{g.date}</span>
+                    <span className="font-bold text-slate-700">{g.weight} lbs</span>
+                  </div>
+                ))}
+                <p className="text-[10px] text-center text-slate-400 mt-3 font-medium">Plots along WHO percentiles automatically synced.</p>
+              </div>
+            )}
+            {(!userData?.growth || userData.growth.length === 0) && (
+              <p className="text-xs text-center text-slate-400 italic">Enter weight to track against WHO standards.</p>
+            )}
           </div>
         )}
 
         <div>
           <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-4">
-            <button onClick={() => { setTab('track'); setTimeout(() => { document.getElementById('tracker-history')?.scrollIntoView({behavior: 'smooth'}) }, 100); }} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-50 flex flex-col items-center justify-center gap-2 hover:shadow-md transition-shadow">
+            <button onClick={() => { setTab('track'); setTimeout(() => { document.getElementById('tracker-history')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-50 flex flex-col items-center justify-center gap-2 hover:shadow-md transition-shadow">
               <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-500 mb-1"><History size={20} /></div>
               <span className="text-xs font-bold text-slate-700">Tracker History</span>
             </button>
@@ -1631,42 +1459,34 @@ const ProfileScreen = ({ user, userData, logout, triggerUpgrade, updateUser, set
           </div>
         )}
 
-        {fullSavedPosts.length > 0 && (
+        {savedPosts.length > 0 && (
           <div>
             <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Saved Resources</h3>
-            <div className="space-y-3">
-              {fullSavedPosts.map(post => (
-                <div key={post.id} onClick={() => setViewingPost(post)} className="bg-white p-3 rounded-2xl border border-slate-50 shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0"><img src={post.image} className="w-full h-full object-cover" /></div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-slate-700 text-sm line-clamp-2 leading-tight mb-1">{post.title}</h4>
-                    <span className="text-[10px] text-purple-500 font-bold uppercase tracking-wider">Read Now</span>
-                  </div>
-                  <ChevronRight className="text-slate-300 mr-2" size={16} />
-                </div>
-              ))}
-            </div>
+            <ResourcesComingSoon
+              title="Saved Resources Coming Soon"
+              message="Bookmarked WordPress articles are unavailable while the blog archive is being migrated."
+            />
           </div>
         )}
 
         <div>
-           <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Support</h3>
-           <div className="space-y-3">
-             <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
-               <div className="flex items-center gap-3">
-                 <Globe className="text-teal-600" size={20} />
-                 <span className="font-bold text-slate-700 text-sm">Visit Website</span>
-               </div>
-               <ExternalLink className="text-slate-400" size={16} />
-             </button>
-             <button onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
-               <div className="flex items-center gap-3">
-                 <ShieldCheck className="text-teal-600" size={20} />
-                 <span className="font-bold text-slate-700 text-sm">Check Insurance</span>
-               </div>
-               <ExternalLink className="text-slate-400" size={16} />
-             </button>
-           </div>
+          <h3 className="font-heading font-bold text-lg text-slate-800 mb-3">Support</h3>
+          <div className="space-y-3">
+            <button onClick={() => window.open(APP_CONTENT.links.website, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
+              <div className="flex items-center gap-3">
+                <Globe className="text-teal-600" size={20} />
+                <span className="font-bold text-slate-700 text-sm">Visit Website</span>
+              </div>
+              <ExternalLink className="text-slate-400" size={16} />
+            </button>
+            <button onClick={() => window.open(APP_CONTENT.links.insurance, '_blank')} className="w-full bg-white border border-slate-50 shadow-sm p-4 rounded-2xl flex justify-between items-center hover:shadow-md transition-shadow">
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="text-teal-600" size={20} />
+                <span className="font-bold text-slate-700 text-sm">Check Insurance</span>
+              </div>
+              <ExternalLink className="text-slate-400" size={16} />
+            </button>
+          </div>
         </div>
 
         <div className="bg-white/80 backdrop-blur rounded-3xl p-5 border border-slate-50 shadow-sm mt-4">
@@ -1733,7 +1553,6 @@ export default function App() {
         {activeTab === 'track' && <TrackerScreen user={user} userData={userData} updateUser={updateUser} triggerUpgrade={() => setShowUpgrade(true)} />}
         {activeTab === 'book' && <BookScreen />}
         {activeTab === 'learn' && <LibraryScreen user={user} userData={userData} triggerUpgrade={() => setShowUpgrade(true)} setViewingPost={setViewingPost} toggleSavedPost={toggleSavedPost} savedPosts={savedPosts} />}
-        
         {activeTab === 'profile' && <ProfileScreen user={user} userData={userData} logout={logout} triggerUpgrade={() => setShowUpgrade(true)} updateUser={updateUser} setTab={setActiveTab} savedPosts={savedPosts} setViewingPost={setViewingPost} logs={logs} />}
         
         <NavBar activeTab={activeTab} setTab={setActiveTab} />
